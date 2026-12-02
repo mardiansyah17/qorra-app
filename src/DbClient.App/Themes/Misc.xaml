@@ -38,6 +38,7 @@
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
         <Setter Property="ToolTip" Value="Close" />
+        <Setter Property="t:Press.Scale" Value="0.85" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">

@@ -11,7 +11,7 @@
              xmlns:vm="clr-namespace:DbClient.ViewModels;assembly=DbClient.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
-             Background="{DynamicResource Brush.Bg.App}">
+             Background="Transparent">
     <UserControl.Resources>
         <ContextMenu x:Key="ConnectionMenu" x:Shared="False">
             <MenuItem Header="Connect" Command="{Binding ConnectCommand}" InputGestureText="Enter" />
@@ -38,9 +38,10 @@
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
             <Setter Property="Background" Value="{DynamicResource Brush.Bg.Card}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Subtle}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Edge}" />
             <Setter Property="FocusVisualStyle" Value="{DynamicResource Focus.Ring}" />
             <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            <Setter Property="themes:Press.Scale" Value="0.98" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -51,9 +52,6 @@
                             <ContentPresenter Margin="23,19" />
                         </Grid>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
-                            </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.55" />
                             </Trigger>
@@ -78,10 +76,8 @@
             <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
         </Style>
 
-        <Style x:Key="SectionLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
+        <Style x:Key="SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Text.Overline}">
+            <Setter Property="FontSize" Value="11" />
         </Style>
 
         <Style x:Key="GroupRow" TargetType="ListBoxItem">
@@ -119,10 +115,10 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
                         <Grid>
-                        <Border CornerRadius="14" BorderThickness="1" Background="{DynamicResource Brush.Bg.Card}" BorderBrush="{DynamicResource Brush.Border.Subtle}" />
+                        <Border CornerRadius="14" BorderThickness="1" Background="{DynamicResource Brush.Bg.Card}" BorderBrush="{DynamicResource Brush.Edge}" />
                         <Border x:Name="Hover" CornerRadius="14" BorderThickness="1" Opacity="0" BorderBrush="{DynamicResource Brush.Border.Strong}" />
                         <Border x:Name="Sel" CornerRadius="14" BorderThickness="1" Opacity="0"
-                                Background="{DynamicResource Brush.Accent.Subtle}" BorderBrush="{DynamicResource Brush.Accent}" />
+                                Background="{DynamicResource Brush.Accent.Subtle}" BorderBrush="{DynamicResource Brush.Accent.Line}" />
                         <Border Padding="18,16,18,14">
                             <StackPanel>
                                 <DockPanel>
@@ -384,9 +380,9 @@
                             <Border DockPanel.Dock="Right" Style="{StaticResource Keycap}" Background="{DynamicResource Brush.Accent.Subtle}">
                                 <TextBlock Text="Ctrl N" />
                             </Border>
-                            <Border Style="{StaticResource IconTile}" Width="52" Height="52" Background="{DynamicResource Brush.Accent}">
+                            <Border Style="{StaticResource IconTile}" Width="52" Height="52" Background="{DynamicResource Brush.Accent.Fill}">
                                 <TextBlock Text="&#xE13D;" Style="{DynamicResource Text.Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Brush.Text.OnAccent}" />
+                                           Foreground="{DynamicResource Brush.Text.OnFill}" />
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="New connection" FontSize="17" FontWeight="SemiBold" />
@@ -442,11 +438,11 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border.Subtle}" Background="{DynamicResource Brush.Bg.Rail}">
+            <Border Grid.Row="1">
                 <DockPanel Margin="24,13">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button Style="{StaticResource LinkButton}" Content="Keyboard shortcuts" Command="{Binding ShowShortcutsCommand}" />
-                        <Button Style="{StaticResource LinkButton}" Content="Settings" Command="{Binding ShowSettingsCommand}" ToolTip="Ctrl+," />
+                        <Button Style="{StaticResource LinkButton}" Content="Settings" Command="{Binding ShowSettingsCommand}" ToolTip="" themes:Shortcut.Action="app.settings" />
                     </StackPanel>
                     <TextBlock Text="{x:Static vm:MainViewModel.Version}" FontSize="14" VerticalAlignment="Center"
                                Foreground="{DynamicResource Brush.Text.Tertiary}" />
@@ -477,21 +473,22 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <Border Background="{DynamicResource Brush.Bg.Sidebar}" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Brush.Border.Subtle}">
+            <Border Grid.Column="1" Grid.ColumnSpan="2" Style="{DynamicResource Border.Island}" Margin="0,8,10,0" />
+            <Border>
                 <DockPanel Margin="14,20,14,12">
                     <Button DockPanel.Dock="Top" Style="{DynamicResource Button.Primary}" Height="42" Padding="16,0" HorizontalContentAlignment="Stretch"
-                            Command="{Binding NewCommand}" ToolTip="Ctrl+N" AutomationProperties.Name="New connection">
+                            Command="{Binding NewCommand}" ToolTip="" themes:Shortcut.Action="app.newConnection" AutomationProperties.Name="New connection">
                         <DockPanel>
-                            <Border DockPanel.Dock="Right" Style="{StaticResource Keycap}" Padding="6,1,6,2" Background="{DynamicResource Brush.Accent.Pressed}">
-                                <TextBlock Text="Ctrl N" FontSize="11.5" Foreground="{DynamicResource Brush.Text.OnAccent}" />
+                            <Border DockPanel.Dock="Right" Style="{StaticResource Keycap}" Padding="6,1,6,2" Background="{DynamicResource Brush.Accent.Sheen}">
+                                <TextBlock Text="Ctrl N" FontSize="11.5" Foreground="{DynamicResource Brush.Text.OnFill}" />
                             </Border>
                             <TextBlock Text="&#xE13D;" Style="{DynamicResource Text.Icon}" FontSize="12" Margin="0,1,12,0" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource Brush.Text.OnAccent}" />
+                                       Foreground="{DynamicResource Brush.Text.OnFill}" />
                             <TextBlock Text="New connection" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </DockPanel>
                     </Button>
                     <Button DockPanel.Dock="Top" Margin="0,18,0,2" Style="{StaticResource SidebarItem}" Command="{Binding OpenSqliteFileCommand}"
-                            ToolTip="Ctrl+O" AutomationProperties.Name="Open SQLite file">
+                            ToolTip="" themes:Shortcut.Action="app.openFile" AutomationProperties.Name="Open SQLite file">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="Ctrl O" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Tertiary}" />
                             <TextBlock Text="&#xE0D7;" Style="{DynamicResource Text.Icon}" FontSize="14" Margin="0,1,12,0" VerticalAlignment="Center" />
@@ -509,7 +506,7 @@
                         <TextBlock DockPanel.Dock="Right" Text="{x:Static vm:MainViewModel.Version}" FontSize="13" Margin="0,0,10,0" VerticalAlignment="Center"
                                    Foreground="{DynamicResource Brush.Text.Tertiary}" />
                         <Button Style="{DynamicResource Button.Ghost}" HorizontalAlignment="Left" Padding="10,6" Command="{Binding ShowSettingsCommand}"
-                                ToolTip="Ctrl+," AutomationProperties.Name="Settings">
+                                ToolTip="" themes:Shortcut.Action="app.settings" AutomationProperties.Name="Settings">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE154;" Style="{DynamicResource Text.Icon}" FontSize="14" Margin="0,1,10,0" />
                                 <TextBlock Text="Settings" FontSize="14" />
@@ -590,7 +587,7 @@
                     <TextBlock Text="ALL CONNECTIONS" Style="{StaticResource SectionLabel}" VerticalAlignment="Center" />
                 </DockPanel>
 
-                <Border Grid.Row="3" CornerRadius="14" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border.Subtle}"
+                <Border Grid.Row="3" CornerRadius="14" BorderThickness="1" BorderBrush="{DynamicResource Brush.Edge}"
                         Background="{DynamicResource Brush.Bg.Card}" VerticalAlignment="Top" ClipToBounds="True">
                     <DockPanel>
                         <Grid DockPanel.Dock="Top" Height="46" TextElement.FontSize="13.5" TextElement.Foreground="{DynamicResource Brush.Text.Secondary}">
@@ -631,7 +628,7 @@
             </Grid>
 
             <Border x:Name="DetailPanel" Grid.Column="2" Width="328" Visibility="Collapsed"
-                    Background="{DynamicResource Brush.Bg.Sidebar}" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Brush.Border.Subtle}">
+                    Margin="0,9,11,1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Brush.Border.Subtle}">
                 <DockPanel x:Name="DetailContent" DataContext="{x:Null}">
                     <DockPanel.RenderTransform>
                         <TranslateTransform />
@@ -667,8 +664,8 @@
                                             Command="{Binding DataContext.ConnectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="Connect" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                            <Border Style="{StaticResource Keycap}" Margin="10,0,0,0" Padding="6,1,6,2" Background="{DynamicResource Brush.Accent.Pressed}">
-                                                <TextBlock Text="Enter" FontSize="11.5" Foreground="{DynamicResource Brush.Text.OnAccent}" />
+                                            <Border Style="{StaticResource Keycap}" Margin="10,0,0,0" Padding="6,1,6,2" Background="{DynamicResource Brush.Accent.Sheen}">
+                                                <TextBlock Text="Enter" FontSize="11.5" Foreground="{DynamicResource Brush.Text.OnFill}" />
                                             </Border>
                                         </StackPanel>
                                     </Button>
@@ -763,8 +760,7 @@
                 </DockPanel>
             </Border>
 
-            <Border Grid.Row="1" Grid.ColumnSpan="3" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border.Subtle}"
-                    Background="{DynamicResource Brush.Bg.Rail}">
+            <Border Grid.Row="1" Grid.ColumnSpan="3">
                 <DockPanel Margin="18,9">
                     <CheckBox DockPanel.Dock="Right" Style="{StaticResource CheckBox.Switch}" Content="Reopen last session on startup" IsChecked="{Binding ReopenLastSession}" />
                     <TextBlock Text="&#xE10B;" Style="{DynamicResource Text.Icon}" FontSize="12" VerticalAlignment="Center"
@@ -781,7 +777,8 @@
                 <ColumnDefinition />
             </Grid.ColumnDefinitions>
 
-            <Border Background="{DynamicResource Brush.Bg.Sidebar}" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Brush.Border.Subtle}">
+            <Border Grid.Column="1" Style="{DynamicResource Border.Island}" Margin="0,8,10,10" />
+            <Border>
                 <DockPanel>
                     <Grid DockPanel.Dock="Top" Margin="20,20,16,14">
                         <TextBlock Text="Connections" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" FontFamily="{DynamicResource Font.Display}" />
@@ -794,7 +791,7 @@
                                     Command="{Binding SwitchEditorCommand}" ToolTip="New connection" AutomationProperties.Name="New connection">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE13D;" Style="{DynamicResource Text.Icon}" FontSize="11" Margin="0,1,8,0"
-                                               Foreground="{DynamicResource Brush.Text.OnAccent}" />
+                                               Foreground="{DynamicResource Brush.Text.OnFill}" />
                                     <TextBlock Text="New" />
                                 </StackPanel>
                             </Button>
@@ -828,7 +825,7 @@
                 </DockPanel>
             </Border>
 
-            <ContentControl Grid.Column="1" Content="{Binding EditorPage}" Focusable="False" />
+            <ContentControl Grid.Column="1" Margin="1,9,11,11" themes:Ui.ClipRadius="11" Content="{Binding EditorPage}" Focusable="False" />
         </Grid>
     </Grid>
 </UserControl>

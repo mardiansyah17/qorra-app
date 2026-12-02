@@ -4,8 +4,8 @@
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
     <CornerRadius x:Key="Radius.Small">4</CornerRadius>
-    <CornerRadius x:Key="Radius.Medium">6</CornerRadius>
-    <CornerRadius x:Key="Radius.Large">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Medium">7</CornerRadius>
+    <CornerRadius x:Key="Radius.Large">12</CornerRadius>
 
     <FontFamily x:Key="Font.UI">Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="Font.Display">Segoe UI Variable Display, Segoe UI</FontFamily>
@@ -82,6 +82,13 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
+    <Style x:Key="Text.Overline" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style x:Key="Text.Mono" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
         <Setter Property="FontSize" Value="12" />
@@ -96,22 +103,30 @@
 
     <Style x:Key="Border.Card" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Brush.Bg.Surface}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Subtle}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Edge}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="12" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+    <Style x:Key="Border.Island" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Brush.Bg.App}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Edge}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Effect" Value="{DynamicResource Shadow.Card}" />
     </Style>
     <Style x:Key="Border.Popup" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Brush.Bg.SurfaceRaised}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Default}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Effect" Value="{DynamicResource Shadow.Popup}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
 
     <Style x:Key="Window.Base" TargetType="Window">
-        <Setter Property="Background" Value="{DynamicResource Brush.Bg.App}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Bg.Canvas}" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
         <Setter Property="FontFamily" Value="{StaticResource Font.UI}" />
         <Setter Property="FontSize" Value="13" />

@@ -276,8 +276,8 @@
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                                         <Setter TargetName="Badge" Property="Visibility" Value="Visible" />
-                                        <Setter TargetName="Tile" Property="Background" Value="{DynamicResource Brush.Accent}" />
-                                        <Setter TargetName="TileIcon" Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}" />
+                                        <Setter TargetName="Tile" Property="Background" Value="{DynamicResource Brush.Accent.Fill}" />
+                                        <Setter TargetName="TileIcon" Property="Foreground" Value="{DynamicResource Brush.Text.OnFill}" />
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>

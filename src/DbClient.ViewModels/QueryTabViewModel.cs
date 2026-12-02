@@ -140,6 +140,12 @@ public sealed partial class QueryTabViewModel : ResultTabViewModel
     [ObservableProperty]
     public partial bool SingleResult { get; set; }
 
+    [ObservableProperty]
+    public partial bool ResultsHidden { get; set; }
+
+    [RelayCommand]
+    private void ToggleResults() => ResultsHidden = !ResultsHidden;
+
     [RelayCommand]
     private void ShowOutput()
     {
@@ -251,6 +257,7 @@ public sealed partial class QueryTabViewModel : ResultTabViewModel
         Log.Clear();
         ShowLog = false;
         SingleResult = false;
+        ResultsHidden = false;
         SelectedRow = null;
         ClearRows();
         Columns = null;

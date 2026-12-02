@@ -71,6 +71,10 @@ public partial class MainWindow : Window
             : KeyGestures.Is("app.closeConnection", e) ? _vm.DisconnectCommand
             : KeyGestures.Is("app.newWindow", e) ? _vm.NewWindowCommand
             : KeyGestures.Is("app.toggleSidebar", e) ? _vm.ToggleSidebarCommand
+            : _vm.ActiveConnection is null ? null
+            : KeyGestures.Is("app.explorer", e) ? _vm.ShowExplorerPanelCommand
+            : KeyGestures.Is("app.editor", e) ? _vm.ShowEditorPanelCommand
+            : KeyGestures.Is("app.history", e) ? _vm.ShowHistoryPanelCommand
             : null;
         if (command?.CanExecute(null) != true) return;
         command.Execute(null);
@@ -417,9 +421,10 @@ public partial class MainWindow : Window
             e.Handled = true;
             return;
         }
-        if (KeyGestures.Is("app.search", e) || Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F)
+        var search = KeyGestures.Is("app.search", e);
+        if (search || Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F)
         {
-            if (e.Key == Key.F && Keyboard.FocusedElement is ICSharpCode.AvalonEdit.Editing.TextArea or TextBox) return;
+            if (!search && Keyboard.FocusedElement is ICSharpCode.AvalonEdit.Editing.TextArea or TextBox) return;
             if (_vm.ActiveConnection is null)
             {
                 Home.FocusSearch();
@@ -535,6 +540,20 @@ public partial class MainWindow : Window
     {
         if (e.OriginalSource is not MenuItem menu) return;
         foreach (var item in menu.Items.OfType<MenuItem>())
+            if (item.Tag is string id) item.InputGestureText = KeyGestures.Text(id);
+    }
+
+    private void OnStatusButtonClick(object sender, RoutedEventArgs e)
+    {
+        var button = (Button)sender;
+        button.ContextMenu.PlacementTarget = button;
+        button.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Top;
+        button.ContextMenu.IsOpen = true;
+    }
+
+    private void OnStatusMenuOpened(object sender, RoutedEventArgs e)
+    {
+        foreach (var item in ((ContextMenu)sender).Items.OfType<MenuItem>())
             if (item.Tag is string id) item.InputGestureText = KeyGestures.Text(id);
     }
 

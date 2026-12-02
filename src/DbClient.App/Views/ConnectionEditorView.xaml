@@ -54,6 +54,7 @@
             <Setter Property="FocusVisualStyle" Value="{DynamicResource Focus.Ring}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" />
+            <Setter Property="themes:Press.Scale" Value="0.96" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
@@ -79,11 +80,19 @@
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="ToolTip" Value="{Binding Name}" />
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="themes:Press.Scale" Value="0.88" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
                         <Grid Width="32" Height="32" Background="Transparent">
-                            <Ellipse x:Name="Ring" StrokeThickness="2" Stroke="{DynamicResource Brush.Text.Primary}" Visibility="Hidden" />
+                            <Ellipse x:Name="Ring" StrokeThickness="2" Stroke="{DynamicResource Brush.Text.Primary}" Opacity="0">
+                                <themes:Fade.Visible>
+                                    <MultiBinding Converter="{x:Static themes:Fade.AnyTrue}">
+                                        <Binding Path="IsSelected" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="IsKeyboardFocused" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    </MultiBinding>
+                                </themes:Fade.Visible>
+                            </Ellipse>
                             <Ellipse x:Name="Dot" Width="22" Height="22" Fill="{Binding Hex, Converter={x:Static app:Converters.HexToBrush}}"
                                      Stroke="#40000000" StrokeThickness="1" RenderTransformOrigin="0.5,0.5">
                                 <Ellipse.RenderTransform>
@@ -96,11 +105,7 @@
                             </Grid>
                         </Grid>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
-                            </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
                                 <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Brush.Border.Focus}" />
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">

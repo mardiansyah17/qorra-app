@@ -19,51 +19,52 @@ public static class ThemeManager
 {
     private static readonly (string Key, string Dark, string Light)[] Palette =
     [
-        ("Bg.App",           "#0F1115",   "#FAFAFB"),
-        ("Bg.Rail",          "#0B0C10",   "#EBEBEF"),
-        ("Bg.Sidebar",       "#121419",   "#F3F3F5"),
-        ("Bg.Card",          "#121419",   "#FFFFFF"),
-        ("Bg.Surface",       "#0F1115",   "#FFFFFF"),
-        ("Bg.SurfaceRaised", "#191C23",   "#FFFFFF"),
-        ("Bg.Input",         "#0DFFFFFF", "#FFFFFF"),
-        ("Bg.Track",         "#0DFFFFFF", "#EEEEF1"),
-        ("Bg.Hover",         "#10FFFFFF", "#0D000000"),
-        ("Bg.Pressed",       "#1A000000", "#17000000"),
-        ("Bg.Selected",      "#17FFFFFF", "#12000000"),
-        ("Bg.Overlay",       "#8C000000", "#59000000"),
-        ("Bg.RowAlt",        "#05FFFFFF", "#06000000"),
-        ("Border.Subtle",    "#14FFFFFF", "#14000000"),
-        ("Border.Default",   "#1FFFFFFF", "#24000000"),
-        ("Border.Strong",    "#5CFFFFFF", "#75000000"),
-        ("Text.Primary",     "#EDEDEF",   "#1B1B1F"),
-        ("Text.Secondary",   "#A8A8B0",   "#5B5B66"),
-        ("Text.Tertiary",    "#96969E",   "#6A6A73"),
-        ("Text.Disabled",    "#5E5E66",   "#A3A3AB"),
+        ("Bg.Canvas",        "#0B0B0B",   "#F5F6F8"),
+        ("Bg.App",           "#131313",   "#FFFFFF"),
+        ("Bg.Rail",          "#0E0E0E",   "#EEF0F3"),
+        ("Bg.Sidebar",       "#171717",   "#FAFBFC"),
+        ("Bg.Card",          "#181818",   "#FFFFFF"),
+        ("Bg.Surface",       "#131313",   "#FFFFFF"),
+        ("Bg.SurfaceRaised", "#1E1E1E",   "#FFFFFF"),
+        ("Bg.Input",         "#0AFFFFFF", "#FFFFFF"),
+        ("Bg.Track",         "#12FFFFFF", "#EEF0F3"),
+        ("Bg.Hover",         "#10FFFFFF", "#0A1A2430"),
+        ("Bg.Pressed",       "#24000000", "#121A2430"),
+        ("Bg.Selected",      "#1AFFFFFF", "#0F1A2430"),
+        ("Bg.Overlay",       "#A6000000", "#4D1A2430"),
+        ("Bg.RowAlt",        "#06FFFFFF", "#041A2430"),
+        ("Border.Subtle",    "#14FFFFFF", "#131A2430"),
+        ("Border.Default",   "#21FFFFFF", "#1F1A2430"),
+        ("Border.Strong",    "#5CFFFFFF", "#6E000000"),
+        ("Text.Primary",     "#EEEEEE",   "#141414"),
+        ("Text.Secondary",   "#A8A8A8",   "#4D4D4D"),
+        ("Text.Tertiary",    "#8F8F8F",   "#646464"),
+        ("Text.Disabled",    "#5C5C5C",   "#A6A6A6"),
         ("Text.OnDanger",    "#FFFFFF",   "#FFFFFF"),
-        ("Success",          "#3FB950",   "#15702F"),
-        ("Warning",          "#D29922",   "#8A5D00"),
-        ("Danger",           "#FA6159",   "#CF222E"),
-        ("Danger.Fill",      "#C93C37",   "#CF222E"),
-        ("Success.Subtle",   "#263FB950", "#1715702F"),
-        ("Danger.Subtle",    "#26FA6159", "#17CF222E"),
-        ("Icon.Object",      "#6E9FF7",   "#2F6BDB"),
-        ("Icon.View",        "#B48CF2",   "#7A3FD1"),
-        ("Icon.Query",       "#F0883E",   "#B3530A"),
-        ("Icon.Column",      "#56C2C9",   "#0F7C84"),
-        ("Icon.Index",       "#7EC97A",   "#2D7A32"),
-        ("Icon.Routine",     "#EC7AB8",   "#B0306F"),
-        ("Icon.Type",        "#E3B341",   "#8A6A00"),
-        ("Engine.PostgreSql",        "#7AA7FF",   "#2F62C8"),
-        ("Engine.PostgreSql.Subtle", "#337AA7FF", "#1F2F62C8"),
-        ("Engine.MySql",             "#4FD1B0",   "#0B8466"),
-        ("Engine.MySql.Subtle",      "#334FD1B0", "#1F0B8466"),
-        ("Engine.SqlServer",         "#F2738A",   "#C42D4B"),
-        ("Engine.SqlServer.Subtle",  "#33F2738A", "#1FC42D4B"),
-        ("Engine.Sqlite",            "#5BB4E5",   "#1A7AB3"),
-        ("Engine.Sqlite.Subtle",     "#335BB4E5", "#1F1A7AB3"),
-        ("Pending",          "#F5A524",   "#A35F00"),
-        ("Pending.Subtle",   "#2EF5A524", "#1FA35F00"),
-        ("Text.OnPending",   "#1A1204",   "#FFFFFF"),
+        ("Success",          "#5BD48A",   "#18794E"),
+        ("Warning",          "#FF9F43",   "#A65300"),
+        ("Danger",           "#FF6B6B",   "#CD2B31"),
+        ("Danger.Fill",      "#D93A3A",   "#CD2B31"),
+        ("Success.Subtle",   "#245BD48A", "#1718794E"),
+        ("Danger.Subtle",    "#26FF6B6B", "#17CD2B31"),
+        ("Icon.Object",      "#7CAEFF",   "#2563EB"),
+        ("Icon.View",        "#B79CFF",   "#7240D6"),
+        ("Icon.Query",       "#FF9F5A",   "#B4530B"),
+        ("Icon.Column",      "#4FD1D9",   "#0B7A85"),
+        ("Icon.Index",       "#6EDB98",   "#1F7A45"),
+        ("Icon.Routine",     "#F28CC6",   "#AE2F72"),
+        ("Icon.Type",        "#F2C94C",   "#876600"),
+        ("Engine.PostgreSql",        "#8DA8FF",   "#3451C9"),
+        ("Engine.PostgreSql.Subtle", "#298DA8FF", "#1A3451C9"),
+        ("Engine.MySql",             "#46D6C0",   "#0B7F70"),
+        ("Engine.MySql.Subtle",      "#2946D6C0", "#1A0B7F70"),
+        ("Engine.SqlServer",         "#FF8296",   "#C42D4B"),
+        ("Engine.SqlServer.Subtle",  "#29FF8296", "#1AC42D4B"),
+        ("Engine.Sqlite",            "#6CC4F5",   "#16729F"),
+        ("Engine.Sqlite.Subtle",     "#296CC4F5", "#1A16729F"),
+        ("Pending",          "#FF9F43",   "#A65300"),
+        ("Pending.Subtle",   "#2EFF9F43", "#1FA65300"),
+        ("Text.OnPending",   "#1A0E02",   "#FFFFFF"),
     ];
 
     private static ResourceDictionary? _dict;
@@ -94,8 +95,7 @@ public static class ThemeManager
 
         var dark = _mode == AppTheme.System ? ReadDword(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1) == 0 : _mode == AppTheme.Dark;
         var highContrast = SystemParameters.HighContrast;
-        var palette = ReadAccentPalette();
-        var signature = $"{dark}|{highContrast}|{Convert.ToHexString(palette)}";
+        var signature = $"{dark}|{highContrast}";
         if (signature == _applied) return;
         _applied = signature;
         IsDark = dark;
@@ -103,26 +103,33 @@ public static class ThemeManager
         foreach (var (key, d, l) in Palette)
             _dict["Brush." + key] = highContrast ? HighContrastBrush(key) : Frozen(Parse(dark ? d : l));
 
-        var accent = dark ? Rgb(palette, 1) : Rgb(palette, 4);
-        var onAccent = Contrast(accent, Colors.White) >= Contrast(accent, Colors.Black) ? Colors.White : Color.FromRgb(0x0B, 0x0B, 0x0C);
+        var accent = dark ? Color.FromRgb(0xFA, 0xCC, 0x15) : Color.FromRgb(0xA1, 0x62, 0x07);
+        var tint = dark ? accent : Color.FromRgb(0xFD, 0xE0, 0x47);
+        var onAccent = Contrast(accent, Colors.White) >= Contrast(accent, Colors.Black) ? Colors.White : Color.FromRgb(0x1A, 0x14, 0x00);
         var hover = Mix(accent, dark ? Colors.White : Colors.Black, dark ? 0.12 : 0.08);
         var pressed = Mix(accent, Colors.Black, dark ? 0.14 : 0.16);
         if (highContrast)
         {
-            accent = hover = pressed = SystemColors.HighlightColor;
+            accent = tint = hover = pressed = SystemColors.HighlightColor;
             onAccent = SystemColors.HighlightTextColor;
         }
 
         _dict["Brush.Accent"] = Frozen(accent);
         _dict["Brush.Accent.Hover"] = Frozen(hover);
         _dict["Brush.Accent.Pressed"] = Frozen(pressed);
-        _dict["Brush.Accent.Subtle"] = Frozen(WithAlpha(accent, dark ? 0x33 : 0x1F));
+        _dict["Brush.Accent.Subtle"] = Frozen(WithAlpha(tint, dark ? 0x2B : 0x80));
         _dict["Brush.Border.Focus"] = Frozen(accent);
+        _dict["Brush.Accent.Line"] = Frozen(dark || highContrast ? accent : Color.FromRgb(0xFA, 0xCC, 0x15));
         _dict["Brush.Focus.Halo"] = Frozen(WithAlpha(accent, dark ? 0x47 : 0x38));
         _dict["Brush.Text.OnAccent"] = Frozen(onAccent);
+        _dict["Brush.Accent.Fill"] = highContrast ? Frozen(accent) : Gradient(Color.FromRgb(0xFE, 0xE7, 0x5C), Color.FromRgb(0xFA, 0xC5, 0x15));
+        _dict["Brush.Accent.Sheen"] = Frozen(highContrast ? Colors.Transparent : WithAlpha(Colors.White, 0x38));
+        _dict["Brush.Text.OnFill"] = highContrast ? SystemColors.HighlightTextBrush : Frozen(Color.FromRgb(0x1A, 0x14, 0x00));
+        _dict["Brush.Edge"] = highContrast ? SystemColors.WindowTextBrush : Gradient(dark ? Color.FromArgb(0x2B, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x10, 0x00, 0x00, 0x00), dark ? Color.FromArgb(0x10, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x26, 0x00, 0x00, 0x00));
+        _dict["Brush.Glow"] = highContrast ? Brushes.Transparent : Glow(WithAlpha(tint, dark ? 0x10 : 0x00));
 
         _dict["Shadow.Popup"] = Shadow(blur: 18, depth: 5, opacity: dark ? 0.55 : 0.16);
-        _dict["Shadow.Card"] = Shadow(blur: 10, depth: 2, opacity: dark ? 0.35 : 0.07);
+        _dict["Shadow.Card"] = Shadow(blur: 14, depth: 3, opacity: dark ? 0.45 : 0.08);
 
         if (Application.Current is { } app)
             foreach (Window w in app.Windows) SetDarkTitleBar(w);
@@ -151,8 +158,8 @@ public static class ThemeManager
 
     private static IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        const int WM_SETTINGCHANGE = 0x001A, WM_SYSCOLORCHANGE = 0x0015, WM_THEMECHANGED = 0x031A, WM_DWMCOLORIZATIONCOLORCHANGED = 0x0320;
-        if (msg is WM_SETTINGCHANGE or WM_SYSCOLORCHANGE or WM_THEMECHANGED or WM_DWMCOLORIZATIONCOLORCHANGED)
+        const int WM_SETTINGCHANGE = 0x001A, WM_SYSCOLORCHANGE = 0x0015, WM_THEMECHANGED = 0x031A;
+        if (msg is WM_SETTINGCHANGE or WM_SYSCOLORCHANGE or WM_THEMECHANGED)
             Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, Apply);
         return IntPtr.Zero;
     }
@@ -175,15 +182,19 @@ public static class ThemeManager
         return key?.GetValue(name) is int v ? v : fallback;
     }
 
-    private static readonly byte[] DefaultPalette = Convert.FromHexString("99EBFF004CC2FF000091F8000078D4000067C000003E9200001A6800F7630C00");
-
-    private static byte[] ReadAccentPalette()
+    private static LinearGradientBrush Gradient(Color top, Color bottom)
     {
-        using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent");
-        return key?.GetValue("AccentPalette") is byte[] { Length: >= 28 } p ? p : DefaultPalette;
+        var b = new LinearGradientBrush(top, bottom, 90);
+        b.Freeze();
+        return b;
     }
 
-    private static Color Rgb(byte[] palette, int index) => Color.FromRgb(palette[index * 4], palette[index * 4 + 1], palette[index * 4 + 2]);
+    private static RadialGradientBrush Glow(Color color)
+    {
+        var b = new RadialGradientBrush(color, WithAlpha(color, 0)) { Center = new Point(0, 0), GradientOrigin = new Point(0, 0), RadiusX = 0.45, RadiusY = 0.6 };
+        b.Freeze();
+        return b;
+    }
 
     private static Color Parse(string hex) =>
         hex.Length == 9

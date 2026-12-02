@@ -164,6 +164,7 @@
 
         <Style x:Key="KeyToggle" TargetType="ToggleButton">
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="themes:Press.Scale" Value="0.85" />
             <Setter Property="FocusVisualStyle" Value="{DynamicResource Focus.Ring}" />
             <Setter Property="Template">
                 <Setter.Value>

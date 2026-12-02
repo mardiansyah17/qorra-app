@@ -23,8 +23,11 @@ public sealed partial class ShortcutItem(KeyAction action) : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Parts), nameof(IsChanged))]
     public partial string Keys { get; set; } = "";
 
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsChanged))]
+    public partial string Baseline { get; set; } = "";
+
     public string[] Parts => Keys.Length == 0 ? [] : Keys.EndsWith("++", StringComparison.Ordinal) ? [.. Keys[..^2].Split('+'), "+"] : Keys.Split('+');
-    public bool IsChanged => Keys != Action.Default;
+    public bool IsChanged => Keys != Baseline;
 
     [ObservableProperty]
     public partial bool IsRecording { get; set; }
@@ -242,7 +245,12 @@ public sealed partial class SettingsViewModel : SheetViewModel
 
     private void LoadShortcuts()
     {
-        foreach (var s in Shortcuts) s.Keys = _settings.Shortcuts.TryGetValue(s.Action.Id, out var o) ? o : s.Action.Default;
+        var preset = Keymap.Presets.GetValueOrDefault(_settings.KeymapPreset);
+        foreach (var s in Shortcuts)
+        {
+            s.Baseline = preset?.GetValueOrDefault(s.Action.Id) ?? s.Action.Default;
+            s.Keys = _settings.Shortcuts.TryGetValue(s.Action.Id, out var o) ? o : s.Action.Default;
+        }
         FindConflicts();
     }
 
@@ -274,7 +282,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
     }
 
     [RelayCommand]
-    private void ResetShortcut(ShortcutItem item) => SetShortcut(item, item.Action.Default);
+    private void ResetShortcut(ShortcutItem item) => SetShortcut(item, item.Baseline);
 
     [RelayCommand]
     private void ResetShortcuts()

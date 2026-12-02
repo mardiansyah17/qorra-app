@@ -213,7 +213,7 @@
                         </Button.Style>
                     </Button>
                     <Button x:Name="ReloadButton" Style="{DynamicResource Button.Icon}" Width="28" Height="28" Margin="2,0,0,0" Click="OnReload"
-                            ToolTip="Reload (F5)" AutomationProperties.Name="Reload rows">
+                            ToolTip="Reload" themes:Shortcut.Action="grid.refresh" AutomationProperties.Name="Reload rows">
                         <TextBlock Text="&#xE145;" Style="{DynamicResource Text.Icon}" FontSize="12" />
                     </Button>
                 </StackPanel>

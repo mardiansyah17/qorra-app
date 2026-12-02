@@ -57,40 +57,51 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid>
+    <Grid ClipToBounds="True">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="2*" MinHeight="60" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="3*" MinHeight="80" />
+            <RowDefinition x:Name="ResultsRow" Height="3*" MinHeight="80" />
         </Grid.RowDefinitions>
 
         <DockPanel Margin="12,8,12,6">
+            <Button DockPanel.Dock="Right" Width="30" Height="28" Command="{Binding ToggleResultsCommand}"
+                    ToolTip="Toggle results" themes:Shortcut.Action="editor.toggleResults" AutomationProperties.Name="Toggle results">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource Button.Icon}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ResultsHidden}" Value="False">
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                                <Setter Property="Background" Value="{DynamicResource Brush.Accent.Subtle}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <Grid Width="14" Height="14">
+                    <Path Data="M1.5,8.5 L12.5,8.5 L12.5,11 Q12.5,12.5 11,12.5 L3,12.5 Q1.5,12.5 1.5,11 Z"
+                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Opacity="0"
+                          themes:Fade.Visible="{Binding ResultsHidden, Converter={x:Static app:Converters.Not}}" />
+                    <Path Data="M3,1.5 L11,1.5 Q12.5,1.5 12.5,3 L12.5,11 Q12.5,12.5 11,12.5 L3,12.5 Q1.5,12.5 1.5,11 L1.5,3 Q1.5,1.5 3,1.5 Z M1.5,8.5 L12.5,8.5"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" StrokeLineJoin="Round" />
+                </Grid>
+            </Button>
             <StackPanel Orientation="Horizontal">
                 <Button Style="{DynamicResource Button.Primary}" Padding="12,4" Click="OnRun"
-                        ToolTip="Run (Ctrl+Enter)" AutomationProperties.Name="Run">
+                        ToolTip="Run" themes:Shortcut.Action="editor.run" AutomationProperties.Name="Run">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE13C;" Style="{DynamicResource Text.Icon}" FontSize="11" Margin="0,0,7,0"
-                                   Foreground="{DynamicResource Brush.Text.OnAccent}" />
+                                   Foreground="{DynamicResource Brush.Text.OnFill}" />
                         <TextBlock Text="Run" />
                         <TextBlock Text="Ctrl ⏎" Margin="8,1,0,0" FontSize="11" FontFamily="{DynamicResource Font.Mono}" Opacity="0.8" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
                 <Button Style="{DynamicResource Button.Ghost}" Padding="10,4" Margin="6,0,0,0" Click="OnRunAll" Content="Run all"
-                        ToolTip="Run all (Ctrl+Shift+Enter)" AutomationProperties.Name="Run all" />
+                        ToolTip="Run all" themes:Shortcut.Action="editor.runScript" AutomationProperties.Name="Run all" />
                 <Button Style="{DynamicResource Button.Ghost}" Padding="10,4" Margin="6,0,0,0" Command="{Binding LoadMoreCancelCommand}" Content="Stop"
                         ToolTip="Stop (Esc)" AutomationProperties.Name="Stop query" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" themes:Fade.OnShow="True"
-                        Visibility="{Binding InTransaction, Converter={x:Static app:Converters.BoolToVisibility}}">
-                <Border Padding="9,3" CornerRadius="10" VerticalAlignment="Center" Background="{DynamicResource Brush.Pending.Subtle}">
-                    <TextBlock Text="Transaction open" FontSize="12" Foreground="{DynamicResource Brush.Pending}" />
-                </Border>
-                <Button Style="{DynamicResource Button.Ghost}" Padding="10,4" Margin="8,0,0,0" Content="Rollback" Command="{Binding RollbackCommand}"
-                        ToolTip="Ctrl+Alt+Backspace" AutomationProperties.Name="Rollback" />
-                <Button Style="{DynamicResource Button.Primary}" Padding="12,4" Margin="6,0,0,0" Content="Commit" Command="{Binding CommitCommand}"
-                        ToolTip="Ctrl+Alt+Enter" AutomationProperties.Name="Commit" />
-            </StackPanel>
+            <Border />
         </DockPanel>
 
         <avalon:TextEditor x:Name="Editor" Grid.Row="1" Padding="6,4,6,4"
@@ -118,10 +129,10 @@
             </avalon:TextEditor.ContextMenu>
         </avalon:TextEditor>
 
-        <GridSplitter Grid.Row="2" Height="5" Margin="0,-2" HorizontalAlignment="Stretch" ResizeDirection="Rows" Panel.ZIndex="1" />
+        <GridSplitter x:Name="ResultsSplitter" Grid.Row="2" Height="5" Margin="0,-2" HorizontalAlignment="Stretch" ResizeDirection="Rows" Panel.ZIndex="1" />
         <Border Grid.Row="2" Height="1" Background="{DynamicResource Brush.Border.Subtle}" IsHitTestVisible="False" />
 
-        <DockPanel Grid.Row="3">
+        <DockPanel x:Name="ResultsPanel" Grid.Row="3">
         <Grid DockPanel.Dock="Top">
         <Border Height="1" VerticalAlignment="Bottom" Background="{DynamicResource Brush.Border.Subtle}" />
         <DockPanel Margin="4,0,10,0">
@@ -133,10 +144,7 @@
                 <Control.Template>
                     <ControlTemplate TargetType="Control">
                         <Grid>
-                            <StackPanel Orientation="Horizontal" Margin="10,0" VerticalAlignment="Center">
-                                <TextBlock Text="Result" FontSize="12" Foreground="{DynamicResource Brush.Text.Primary}" />
-                                <TextBlock Text="{Binding Status}" FontSize="11" Margin="7,1,0,0" Foreground="{DynamicResource Brush.Text.Tertiary}" />
-                            </StackPanel>
+                            <TextBlock Text="Result" FontSize="12" Margin="10,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Primary}" />
                             <Border Height="2" VerticalAlignment="Bottom" Margin="6,0" CornerRadius="1" Background="{DynamicResource Brush.Accent}" />
                         </Grid>
                     </ControlTemplate>
@@ -169,7 +177,7 @@
         </DockPanel>
         </Grid>
 
-        <Grid>
+        <Grid x:Name="ResultsBody">
             <views:ResultGridView x:Name="ResultsGrid" />
             <ScrollViewer themes:Fade.OnShow="True" Margin="0,0,0,38" Background="{DynamicResource Brush.Bg.App}" BorderThickness="0,1,0,0"
                           VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"

@@ -114,23 +114,21 @@
             </Setter>
         </Style>
 
-        <Style x:Key="RailButton" TargetType="Button">
-            <Setter Property="Width" Value="36" />
-            <Setter Property="Height" Value="36" />
-            <Setter Property="Margin" Value="0,0,0,6" />
+        <Style x:Key="PanelSwitch" TargetType="Button">
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="2,0" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
-            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
-            <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
-            <Setter Property="ToolTipService.Placement" Value="Right" />
+            <Setter Property="ToolTipService.Placement" Value="Top" />
             <Setter Property="FocusVisualStyle" Value="{DynamicResource Focus.Ring}" />
+            <Setter Property="themes:Press.Scale" Value="0.92" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid>
-                            <Border CornerRadius="9" Background="{DynamicResource Brush.Bg.Hover}" Opacity="0"
+                            <Border CornerRadius="{DynamicResource Radius.Medium}" Background="{DynamicResource Brush.Bg.Hover}" Opacity="0"
                                     themes:Fade.Visible="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" />
-                            <Border CornerRadius="9" Background="{DynamicResource Brush.Accent.Subtle}" Opacity="0"
+                            <Border CornerRadius="{DynamicResource Radius.Medium}" Background="{DynamicResource Brush.Accent.Subtle}" Opacity="0"
                                     themes:Fade.Visible="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
@@ -174,7 +172,7 @@
                             <Grid Margin="-11,0,-11,0" Opacity="0" themes:Fade.Visible="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}}">
                                 <Path Fill="{DynamicResource Brush.Bg.App}"
                                       Data="M0,36 A10,10 0 0 0 10,26 L10,10 A10,10 0 0 1 20,0 L202,0 A10,10 0 0 1 212,10 L212,26 A10,10 0 0 0 222,36 Z" />
-                                <Path Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.5" Opacity="0.85"
+                                <Path Stroke="{DynamicResource Brush.Accent.Line}" StrokeThickness="1.5" Opacity="0.85"
                                       Data="M0,35.5 A9.5,9.5 0 0 0 10.5,26 L10.5,10.5 A10,10 0 0 1 20.5,0.5 L201.5,0.5 A10,10 0 0 1 211.5,10.5 L211.5,26 A9.5,9.5 0 0 0 222,35.5" />
                             </Grid>
                             <Grid Margin="14,0,8,1" VerticalAlignment="Center">
@@ -191,7 +189,7 @@
                                              Visibility="{Binding HasChanges, Converter={x:Static app:Converters.BoolToVisibility}}" />
                                     <Button x:Name="Close" Style="{StaticResource TabClose}" Width="22" Height="22"
                                             Command="{Binding DataContext.CloseTabCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                            CommandParameter="{Binding}" ToolTip="Close (Ctrl+W)" />
+                                            CommandParameter="{Binding}" ToolTip="Close" themes:Shortcut.Action="tab.close" />
                                 </Grid>
                             </Grid>
                         </Grid>
@@ -500,12 +498,7 @@
             </Setter>
         </Style>
 
-        <Style x:Key="SectionLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
-        </Style>
+        <Style x:Key="SectionLabel" TargetType="TextBlock" BasedOn="{StaticResource Text.Overline}" />
 
         <DataTemplate DataType="{x:Type vm:TableTabViewModel}">
             <views:TableTabView />
@@ -521,11 +514,12 @@
             <RowDefinition />
         </Grid.RowDefinitions>
 
+        <Rectangle Grid.RowSpan="2" Fill="{DynamicResource Brush.Glow}" IsHitTestVisible="False" />
+
         <Border Grid.RowSpan="2" Height="3" VerticalAlignment="Top" Panel.ZIndex="10" IsHitTestVisible="False"
                 Background="{Binding TagTint, Converter={x:Static app:Converters.HexToBrush}}"
                 Visibility="{Binding TagTint, Converter={x:Static app:Converters.NullToCollapsed}}" />
 
-        <Border Background="{DynamicResource Brush.Bg.Rail}" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border.Subtle}" />
         <Grid>
             <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" HorizontalAlignment="Center" VerticalAlignment="Center"
                        FontSize="12" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Margin="340,0" />
@@ -560,9 +554,9 @@
                     </MenuItem>
                     <MenuItem Header="_View" Style="{StaticResource MenuBarItem}"
                               IsEnabled="{Binding ActiveConnection, Converter={x:Static app:Converters.NullToBool}}">
-                        <MenuItem Header="Explorer" Command="{Binding ShowExplorerPanelCommand}" IsChecked="{Binding ShowExplorer, Mode=OneWay}" />
-                        <MenuItem Header="SQL editor" Command="{Binding ShowEditorPanelCommand}" IsChecked="{Binding IsEditorPanel, Mode=OneWay}" />
-                        <MenuItem Header="Query history" Command="{Binding ShowHistoryPanelCommand}" IsChecked="{Binding IsHistoryPanel, Mode=OneWay}" />
+                        <MenuItem Header="Explorer" Command="{Binding ShowExplorerPanelCommand}" Tag="app.explorer" IsChecked="{Binding ShowExplorer, Mode=OneWay}" />
+                        <MenuItem Header="SQL editor" Command="{Binding ShowEditorPanelCommand}" Tag="app.editor" IsChecked="{Binding IsEditorPanel, Mode=OneWay}" />
+                        <MenuItem Header="Query history" Command="{Binding ShowHistoryPanelCommand}" Tag="app.history" IsChecked="{Binding IsHistoryPanel, Mode=OneWay}" />
                         <Separator />
                         <MenuItem Header="Toggle sidebar" Command="{Binding ToggleSidebarCommand}" Tag="app.toggleSidebar" Icon="&#xE12A;" />
                         <MenuItem Header="Go to object&#x2026;" Command="{Binding OpenGotoCommand}" Tag="app.goto" Icon="&#xE151;" />
@@ -591,57 +585,22 @@
             <RowDefinition />
         </Grid.RowDefinitions>
 
-        <Grid x:Name="Workspace" Grid.RowSpan="2" Background="{DynamicResource Brush.Bg.Sidebar}" Visibility="{Binding ActiveConnection, Converter={x:Static app:Converters.NullToCollapsed}}">
+        <Grid x:Name="Workspace" Grid.RowSpan="2" Background="Transparent" Visibility="{Binding ActiveConnection, Converter={x:Static app:Converters.NullToCollapsed}}">
         <Grid.RowDefinitions>
             <RowDefinition Height="44" />
             <RowDefinition />
             <RowDefinition Height="26" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="52" />
             <ColumnDefinition x:Name="SidebarColumn" Width="264" MinWidth="200" MaxWidth="480" />
             <ColumnDefinition MinWidth="400" />
         </Grid.ColumnDefinitions>
 
-        <Border Grid.RowSpan="2" Background="{DynamicResource Brush.Bg.Rail}" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Brush.Border.Subtle}">
-            <DockPanel Margin="0,8,0,10">
-                <Button DockPanel.Dock="Bottom" Style="{StaticResource RailButton}" Margin="0" Command="{Binding ShowSettingsCommand}"
-                        ToolTip="Settings (Ctrl+,)" AutomationProperties.Name="Settings">
-                    <TextBlock Text="&#xE154;" Style="{DynamicResource Text.Icon}" FontSize="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                </Button>
-                <Button DockPanel.Dock="Bottom" Style="{StaticResource RailButton}" Margin="0,0,0,4" Command="{Binding NewWindowCommand}"
-                        ToolTip="New window (Ctrl+Shift+N)" AutomationProperties.Name="New window">
-                    <TextBlock Text="&#xE426;" Style="{DynamicResource Text.Icon}" FontSize="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                </Button>
-                <Button DockPanel.Dock="Bottom" Style="{StaticResource RailButton}" Margin="0,0,0,4" Command="{Binding DisconnectCommand}"
-                        ToolTip="Close connection (Ctrl+Shift+W)" AutomationProperties.Name="Close connection">
-                    <TextBlock Text="&#xE140;" Style="{DynamicResource Text.Icon}" FontSize="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                </Button>
-                <StackPanel HorizontalAlignment="Center">
-                    <Button Style="{StaticResource RailButton}" Tag="{Binding ShowExplorer}" Command="{Binding ShowExplorerPanelCommand}"
-                            ToolTip="Explorer" AutomationProperties.Name="Explorer">
-                        <Path Style="{StaticResource Ico}" Data="{StaticResource Ico.Database}" Width="16" Height="16" Stretch="Uniform" StrokeThickness="1.4"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                    </Button>
-                    <Button Style="{StaticResource RailButton}" Tag="{Binding IsEditorPanel}" Command="{Binding ShowEditorPanelCommand}"
-                            ToolTip="SQL editor" AutomationProperties.Name="SQL editor">
-                        <TextBlock Text="&#xE093;" Style="{DynamicResource Text.Icon}" FontSize="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                    </Button>
-                    <Button Style="{StaticResource RailButton}" Tag="{Binding IsHistoryPanel}" Command="{Binding ShowHistoryPanelCommand}"
-                            ToolTip="Query history" AutomationProperties.Name="History">
-                        <TextBlock Text="&#xE1F5;" Style="{DynamicResource Text.Icon}" FontSize="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                    </Button>
-                </StackPanel>
-            </DockPanel>
-        </Border>
-
-        <Grid x:Name="Sidebar" Grid.Column="1" Grid.RowSpan="2">
+        <Grid x:Name="Sidebar" Grid.RowSpan="2">
         <Grid.RowDefinitions>
             <RowDefinition Height="44" />
             <RowDefinition />
         </Grid.RowDefinitions>
-        <Border Grid.RowSpan="2" Background="{DynamicResource Brush.Bg.Sidebar}"
-                BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Brush.Border.Subtle}" />
 
         <Grid Margin="10,6,10,0" Visibility="{Binding ShowExplorer, Converter={x:Static app:Converters.BoolToVisibility}}">
             <Grid.ColumnDefinitions>
@@ -738,6 +697,24 @@
                     </Border.Style>
                 </Border>
             </Grid>
+
+            <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border.Subtle}" Padding="6,5">
+                <UniformGrid Rows="1">
+                    <Button Style="{StaticResource PanelSwitch}" Tag="{Binding ShowExplorer}" Command="{Binding ShowExplorerPanelCommand}"
+                            ToolTip="Explorer" themes:Shortcut.Action="app.explorer" AutomationProperties.Name="Explorer">
+                        <Path Style="{StaticResource Ico}" Data="{StaticResource Ico.Database}" Width="15" Height="15" Stretch="Uniform" StrokeThickness="1.4"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                    <Button Style="{StaticResource PanelSwitch}" Tag="{Binding IsEditorPanel}" Command="{Binding ShowEditorPanelCommand}"
+                            ToolTip="SQL editor" themes:Shortcut.Action="app.editor" AutomationProperties.Name="SQL editor">
+                        <TextBlock Text="&#xE093;" Style="{DynamicResource Text.Icon}" FontSize="14" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                    <Button Style="{StaticResource PanelSwitch}" Tag="{Binding IsHistoryPanel}" Command="{Binding ShowHistoryPanelCommand}"
+                            ToolTip="Query history" themes:Shortcut.Action="app.history" AutomationProperties.Name="History">
+                        <TextBlock Text="&#xE1F5;" Style="{DynamicResource Text.Icon}" FontSize="14" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                </UniformGrid>
+            </Border>
 
             <Border themes:Fade.OnShow="True" DockPanel.Dock="Bottom" Margin="10,0,10,10" Padding="12,8" CornerRadius="{DynamicResource Radius.Medium}"
                     Background="{DynamicResource Brush.Bg.Hover}"
@@ -855,10 +832,10 @@
         </DockPanel>
         </Grid>
 
-        <GridSplitter x:Name="SidebarSplitter" Grid.Row="1" Grid.Column="1" Width="6" Margin="0,0,-3,0" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+        <GridSplitter x:Name="SidebarSplitter" Grid.Row="1" Width="6" Margin="0,0,-3,0" HorizontalAlignment="Right" VerticalAlignment="Stretch"
                       Background="Transparent" Focusable="False" Panel.ZIndex="1" />
 
-        <Grid x:Name="MainPane" Grid.Column="2" Grid.RowSpan="2">
+        <Grid x:Name="MainPane" Grid.Column="1" Grid.RowSpan="2">
         <Grid.RowDefinitions>
             <RowDefinition Height="44" />
             <RowDefinition />
@@ -867,10 +844,10 @@
             <TranslateTransform />
         </Grid.RenderTransform>
 
-        <Border Background="{DynamicResource Brush.Bg.Rail}" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border.Default}" />
-        <DockPanel LastChildFill="False">
+        <Border Grid.Row="1" Style="{DynamicResource Border.Island}" Margin="0,0,10,0" />
+        <DockPanel LastChildFill="False" Panel.ZIndex="1" Margin="0,0,0,-1">
             <Button Style="{DynamicResource Button.Icon}" Width="30" Height="30" Margin="8,4,0,0" WindowChrome.IsHitTestVisibleInChrome="True"
-                    Command="{Binding ToggleSidebarCommand}" ToolTip="Toggle sidebar (Ctrl+B)" AutomationProperties.Name="Toggle sidebar">
+                    Command="{Binding ToggleSidebarCommand}" ToolTip="Toggle sidebar" themes:Shortcut.Action="app.toggleSidebar" AutomationProperties.Name="Toggle sidebar">
                 <TextBlock Text="&#xE12A;" Style="{DynamicResource Text.Icon}" FontSize="13" />
             </Button>
 
@@ -899,13 +876,13 @@
                 </ListBox.ItemsPanel>
             </ListBox>
             <Button Style="{DynamicResource Button.Icon}" Width="30" Height="30" Margin="4,4,0,0" WindowChrome.IsHitTestVisibleInChrome="True"
-                    Command="{Binding NewQueryCommand}" ToolTip="New SQL query (Ctrl+T)" AutomationProperties.Name="New query"
+                    Command="{Binding NewQueryCommand}" ToolTip="New SQL query" themes:Shortcut.Action="tab.newQuery" AutomationProperties.Name="New query"
                     Visibility="{Binding ActiveConnection, Converter={x:Static app:Converters.NullToCollapsed}}">
                 <TextBlock Text="&#xE13D;" Style="{DynamicResource Text.Icon}" FontSize="12" />
             </Button>
         </DockPanel>
 
-        <Grid x:Name="ContentHost" Grid.Row="1" Background="{DynamicResource Brush.Bg.App}" RenderTransformOrigin="0.5,0">
+        <Grid x:Name="ContentHost" Grid.Row="1" Margin="1,1,11,1" themes:Ui.ClipRadius="11" RenderTransformOrigin="0.5,0">
             <Grid.RenderTransform>
                 <TranslateTransform />
             </Grid.RenderTransform>
@@ -924,17 +901,39 @@
         </Grid>
         </Grid>
 
-        <Border Grid.Row="2" Grid.ColumnSpan="3" Background="{DynamicResource Brush.Bg.Rail}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border.Subtle}"
+        <Border Grid.Row="2" Grid.ColumnSpan="2"
                 TextElement.FontSize="12" TextElement.Foreground="{DynamicResource Brush.Text.Secondary}">
-            <DockPanel Margin="14,0">
+            <DockPanel Margin="8,0,14,0">
                 <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center">
                     <Run Text="{Binding SelectedTab.Caret, Mode=OneWay, FallbackValue=''}" /><Run Text="   SQL · " /><Run Text="{Binding ActiveKindName, Mode=OneWay}" /><Run Text=" dialect" />
                 </TextBlock>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse Width="7" Height="7" Margin="0,1,6,0" Fill="{DynamicResource Brush.Success}" />
-                    <TextBlock Text="Connected" />
-                    <TextBlock Margin="20,0,0,0" Text="{Binding ServerVersion}" />
-                    <TextBlock Margin="20,0,0,0" Text="{Binding CommitMode}" />
+                    <Button Style="{DynamicResource Button.Ghost}" Height="22" Padding="6,0" FontSize="12" Click="OnStatusButtonClick"
+                            Foreground="{DynamicResource Brush.Text.Secondary}" AutomationProperties.Name="Connection">
+                        <Button.ContextMenu>
+                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" Opened="OnStatusMenuOpened">
+                                <MenuItem Header="Databases&#x2026;" Command="{Binding PickDatabaseCommand}" Icon="&#xE0AD;" />
+                                <MenuItem Header="Close connection" Command="{Binding DisconnectCommand}" Tag="app.closeConnection" Icon="&#xE140;" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Margin="0,1,6,0" Fill="{DynamicResource Brush.Success}" VerticalAlignment="Center" />
+                            <TextBlock Text="Connected" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Margin="20,0,0,0" Text="{Binding ServerVersion}" VerticalAlignment="Center" />
+                    <TextBlock Margin="20,0,0,0" Text="{Binding CommitMode}" VerticalAlignment="Center" />
+                    <Button Style="{DynamicResource Button.Ghost}" Height="22" Padding="6,0" Margin="14,0,0,0" FontSize="12" Click="OnStatusButtonClick"
+                            Foreground="{DynamicResource Brush.Pending}" AutomationProperties.Name="Transaction" themes:Fade.OnShow="True"
+                            Visibility="{Binding SelectedTab.InTransaction, Converter={x:Static app:Converters.BoolToVisibility}, FallbackValue=Collapsed}">
+                        <Button.ContextMenu>
+                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" Opened="OnStatusMenuOpened">
+                                <MenuItem Header="Commit" Command="{Binding SelectedTab.CommitCommand}" Tag="editor.commit" />
+                                <MenuItem Header="Rollback" Command="{Binding SelectedTab.RollbackCommand}" Tag="editor.rollback" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                        <TextBlock Text="Transaction open" VerticalAlignment="Center" />
+                    </Button>
                 </StackPanel>
             </DockPanel>
         </Border>

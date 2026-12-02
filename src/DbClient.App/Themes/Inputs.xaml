@@ -20,6 +20,25 @@
         <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" EasingFunction="{StaticResource EaseOut}" />
     </Storyboard>
 
+    <Storyboard x:Key="Sb.Select.In">
+        <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
+        <DoubleAnimation Storyboard.TargetName="Pill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" />
+        <DoubleAnimation Storyboard.TargetName="Pill" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOutStrong}" />
+    </Storyboard>
+    <Storyboard x:Key="Sb.Select.Out">
+        <DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" EasingFunction="{StaticResource EaseOut}" />
+        <DoubleAnimation Storyboard.TargetName="Pill" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
+        <DoubleAnimation Storyboard.TargetName="Pill" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0" Duration="0:0:0.12" />
+    </Storyboard>
+    <Storyboard x:Key="Sb.Press.In">
+        <DoubleAnimation Storyboard.TargetName="Mark" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.88" Duration="0:0:0.07" EasingFunction="{StaticResource EaseOut}" />
+        <DoubleAnimation Storyboard.TargetName="Mark" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.88" Duration="0:0:0.07" EasingFunction="{StaticResource EaseOut}" />
+    </Storyboard>
+    <Storyboard x:Key="Sb.Press.Out">
+        <DoubleAnimation Storyboard.TargetName="Mark" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOutStrong}" />
+        <DoubleAnimation Storyboard.TargetName="Mark" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOutStrong}" />
+    </Storyboard>
+
     <ControlTemplate x:Key="NoValidationAdorner">
         <AdornedElementPlaceholder />
     </ControlTemplate>
@@ -318,13 +337,8 @@
                             <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Sb.Hover.Out}" /></Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Sel" Property="Opacity" Value="1" />
-                            <Setter TargetName="Pill" Property="Opacity" Value="1" />
-                            <Setter TargetName="Pill" Property="RenderTransform">
-                                <Setter.Value>
-                                    <ScaleTransform ScaleY="1" />
-                                </Setter.Value>
-                            </Setter>
+                            <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Sb.Select.In}" /></Trigger.EnterActions>
+                            <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Sb.Select.Out}" /></Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
@@ -354,7 +368,10 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Grid Width="18" Height="18" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <Grid x:Name="Mark" Width="18" Height="18" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform />
+                            </Grid.RenderTransform>
                             <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4" />
                             <Border x:Name="Hover" Background="{DynamicResource Brush.Bg.Hover}" CornerRadius="4" Opacity="0" />
                             <Border x:Name="Fill" Background="{DynamicResource Brush.Accent}" CornerRadius="4" Opacity="0" />
@@ -378,6 +395,10 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Sb.Hover.In}" /></Trigger.EnterActions>
                             <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Sb.Hover.Out}" /></Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Sb.Press.In}" /></Trigger.EnterActions>
+                            <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Sb.Press.Out}" /></Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Trigger.EnterActions>
@@ -430,7 +451,10 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Grid Width="38" Height="20" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <Grid x:Name="Mark" Width="38" Height="20" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform />
+                            </Grid.RenderTransform>
                             <Border x:Name="Track" Background="{DynamicResource Brush.Bg.Input}" BorderBrush="{DynamicResource Brush.Border.Strong}" BorderThickness="1" CornerRadius="10" />
                             <Border x:Name="Hover" Background="{DynamicResource Brush.Bg.Hover}" CornerRadius="10" Opacity="0" />
                             <Border x:Name="Fill" Background="{DynamicResource Brush.Accent}" CornerRadius="10" Opacity="0" />
@@ -452,6 +476,10 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Sb.Hover.In}" /></Trigger.EnterActions>
                             <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Sb.Hover.Out}" /></Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Sb.Press.In}" /></Trigger.EnterActions>
+                            <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Sb.Press.Out}" /></Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Trigger.EnterActions>
@@ -503,7 +531,10 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Grid Width="18" Height="18" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <Grid x:Name="Mark" Width="18" Height="18" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform />
+                            </Grid.RenderTransform>
                             <Ellipse Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1" />
                             <Ellipse x:Name="Hover" Fill="{DynamicResource Brush.Bg.Hover}" Opacity="0" />
                             <Ellipse x:Name="Fill" Fill="{DynamicResource Brush.Accent}" Opacity="0" />
@@ -519,6 +550,10 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Sb.Hover.In}" /></Trigger.EnterActions>
                             <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Sb.Hover.Out}" /></Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Sb.Press.In}" /></Trigger.EnterActions>
+                            <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Sb.Press.Out}" /></Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Trigger.EnterActions>

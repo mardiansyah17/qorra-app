@@ -231,7 +231,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void ShowPanel(SidebarPanel panel)
     {
-        IsSidebarOpen = !(IsSidebarOpen && Panel == panel);
+        IsSidebarOpen = true;
         Panel = panel;
     }
 
@@ -241,6 +241,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ShowEditorPanel()
     {
+        IsSidebarOpen = true;
         if (Tabs.OfType<QueryTabViewModel>().LastOrDefault() is { } tab)
         {
             SelectedTab = tab;
@@ -1577,10 +1578,11 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(NoSheet))]
-    private async Task ShowSettingsAsync()
+    private async Task ShowSettingsAsync(string? section)
     {
         await ShowSheetAsync(new SettingsViewModel(_settings)
         {
+            Section = section ?? "General",
             ClearHistory = () =>
             {
                 try { _history.Clear(); }
@@ -1601,9 +1603,10 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ShowShortcuts() => Notify("Keyboard shortcuts",
-        "Ctrl+N new connection · Ctrl+, settings · Ctrl+O open SQLite file · Ctrl+K search · Ctrl+T new query · Ctrl+W close tab · " +
-        "Ctrl+Enter run · Ctrl+S commit edits · Ctrl+Shift+R record view · F5 refresh");
+    private void ShowShortcuts()
+    {
+        if (ShowSettingsCommand.CanExecute("Keymap")) ShowSettingsCommand.Execute("Keymap");
+    }
 
     [RelayCommand(CanExecute = nameof(CanActOn))]
     private async Task EditAsync(ConnectionProfile? target)

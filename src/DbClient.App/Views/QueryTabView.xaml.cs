@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using DbClient.App.Services;
 using DbClient.App.Themes;
@@ -72,6 +73,7 @@ public partial class QueryTabView : UserControl
                 Editor.ScrollToHorizontalOffset(x);
                 Editor.ScrollToVerticalOffset(y);
             }
+            ApplyResultsHidden(animate: false);
             ClearProblems(_ => true);
             _semantic.Reset();
             if (_vm?.Catalog is { } catalog) _ = catalog.ObjectsAsync(CancellationToken.None);
@@ -92,6 +94,12 @@ public partial class QueryTabView : UserControl
             if (_vm is not null) _vm.Caret = $"Ln {Editor.TextArea.Caret.Line}, Col {Editor.TextArea.Caret.Column}";
         };
         Editor.TextArea.SelectionChanged += (_, _) => HighlightStatement();
+        PreviewKeyDown += (_, e) =>
+        {
+            if (_vm is null || !KeyGestures.Is("editor.toggleResults", e)) return;
+            _vm.ToggleResultsCommand.Execute(null);
+            e.Handled = true;
+        };
         Loaded += (_, _) =>
         {
             ThemeManager.ThemeChanged += OnThemeChanged;
@@ -345,12 +353,84 @@ public partial class QueryTabView : UserControl
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (sender != _vm || _vm is null) return;
+        if (e.PropertyName == nameof(QueryTabViewModel.ResultsHidden)) ApplyResultsHidden(animate: true);
         if (e.PropertyName != nameof(QueryTabViewModel.RunProblem)) return;
         ClearProblems(p => p.FromRun);
         if (_vm.RunProblem is not { } problem || _run.Sql != _vm.LastSql) return;
         var doc = Editor.Document;
         if (_run.Start + _run.Sql.Length > doc.TextLength || doc.GetText(_run.Start, _run.Sql.Length) != _run.Sql) return;
         Add(_run.Start, problem, fromRun: true, fromServer: true);
+    }
+
+    private GridLength _resultsHeight = new(3, GridUnitType.Star);
+    private bool _resultsHidden;
+    private readonly TranslateTransform _resultsShift = new();
+    private static readonly CubicEase EaseOut = Frozen(new CubicEase { EasingMode = EasingMode.EaseOut });
+    private static readonly CubicEase EaseIn = Frozen(new CubicEase { EasingMode = EasingMode.EaseIn });
+
+    private static CubicEase Frozen(CubicEase ease)
+    {
+        ease.Freeze();
+        return ease;
+    }
+
+    private void ApplyResultsHidden(bool animate)
+    {
+        var hidden = _vm?.ResultsHidden == true;
+        if (hidden == _resultsHidden) return;
+        _resultsHidden = hidden;
+        ResultsPanel.RenderTransform = _resultsShift;
+        animate = animate && IsLoaded && SystemParameters.ClientAreaAnimation;
+        if (hidden)
+        {
+            if (ResultsPanel.IsKeyboardFocusWithin) Editor.Focus();
+            _resultsHeight = ResultsRow.Height;
+            ResultsSplitter.Visibility = Visibility.Collapsed;
+            ResultsPanel.IsHitTestVisible = false;
+            if (!animate) CollapseResults();
+            else AnimateResults(null, ResultsPanel.ActualHeight, null, 0, 170, EaseIn, () =>
+            {
+                if (_resultsHidden) CollapseResults();
+            });
+            return;
+        }
+        var wasCollapsed = ResultsPanel.Visibility != Visibility.Visible;
+        ResultsRow.MinHeight = 80;
+        ResultsRow.Height = _resultsHeight;
+        ResultsPanel.Visibility = ResultsSplitter.Visibility = Visibility.Visible;
+        ResultsPanel.IsHitTestVisible = true;
+        if (!animate)
+        {
+            ResetResultsMotion();
+            return;
+        }
+        if (wasCollapsed) UpdateLayout();
+        AnimateResults(wasCollapsed ? ResultsPanel.ActualHeight : null, 0, wasCollapsed ? 0 : null, 1, 220, EaseOut, null);
+    }
+
+    private void CollapseResults()
+    {
+        ResultsRow.MinHeight = 0;
+        ResultsRow.Height = new GridLength(0);
+        ResultsPanel.Visibility = Visibility.Collapsed;
+        ResetResultsMotion();
+    }
+
+    private void ResetResultsMotion()
+    {
+        _resultsShift.BeginAnimation(TranslateTransform.YProperty, null);
+        ResultsPanel.BeginAnimation(OpacityProperty, null);
+        _resultsShift.Y = 0;
+        ResultsPanel.Opacity = 1;
+    }
+
+    private void AnimateResults(double? fromY, double toY, double? fromOpacity, double toOpacity, int ms, IEasingFunction ease, Action? done)
+    {
+        var duration = TimeSpan.FromMilliseconds(ms);
+        var slide = new DoubleAnimation { From = fromY, To = toY, Duration = duration, EasingFunction = ease };
+        if (done is not null) slide.Completed += (_, _) => done();
+        _resultsShift.BeginAnimation(TranslateTransform.YProperty, slide);
+        ResultsPanel.BeginAnimation(OpacityProperty, new DoubleAnimation { From = fromOpacity, To = toOpacity, Duration = duration, EasingFunction = ease });
     }
 
     private void RestartLint()

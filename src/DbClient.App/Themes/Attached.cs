@@ -11,6 +11,29 @@ using ICSharpCode.AvalonEdit.Editing;
 
 namespace DbClient.App.Themes;
 
+public static class Shortcut
+{
+    public static readonly DependencyProperty ActionProperty = DependencyProperty.RegisterAttached(
+        "Action", typeof(string), typeof(Shortcut), new PropertyMetadata(null, OnActionChanged));
+
+    public static string? GetAction(DependencyObject d) => (string?)d.GetValue(ActionProperty);
+    public static void SetAction(DependencyObject d, string? value) => d.SetValue(ActionProperty, value);
+
+    private static void OnActionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not FrameworkElement element || e.OldValue is not null) return;
+        string? label = null;
+        element.ToolTipOpening += (_, args) =>
+        {
+            label ??= element.ToolTip as string ?? "";
+            var keys = GetAction(element) is { } id ? Services.KeyGestures.Text(id) : "";
+            var text = keys.Length == 0 ? label : label.Length == 0 ? keys : $"{label} ({keys})";
+            if (text.Length == 0) args.Handled = true;
+            else element.ToolTip = text;
+        };
+    }
+}
+
 public static class Hint
 {
     public static readonly DependencyProperty TextProperty = DependencyProperty.RegisterAttached(
@@ -87,11 +110,74 @@ public static class Ui
 
     public static Brush? GetPressedBackground(DependencyObject d) => (Brush?)d.GetValue(PressedBackgroundProperty);
     public static void SetPressedBackground(DependencyObject d, Brush? value) => d.SetValue(PressedBackgroundProperty, value);
+
+    public static readonly DependencyProperty ClipRadiusProperty = DependencyProperty.RegisterAttached(
+        "ClipRadius", typeof(double), typeof(Ui), new PropertyMetadata(0.0, OnClipRadiusChanged));
+
+    public static double GetClipRadius(DependencyObject d) => (double)d.GetValue(ClipRadiusProperty);
+    public static void SetClipRadius(DependencyObject d, double value) => d.SetValue(ClipRadiusProperty, value);
+
+    private static void OnClipRadiusChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not FrameworkElement element || e.OldValue is not 0.0) return;
+        element.SizeChanged += (_, _) =>
+        {
+            var r = GetClipRadius(element);
+            var clip = new RectangleGeometry(new Rect(element.RenderSize), r, r);
+            clip.Freeze();
+            element.Clip = clip;
+        };
+    }
+}
+
+public static class Press
+{
+    public static readonly DependencyProperty ScaleProperty = DependencyProperty.RegisterAttached(
+        "Scale", typeof(double), typeof(Press), new PropertyMetadata(1.0, OnScaleChanged));
+
+    public static double GetScale(DependencyObject d) => (double)d.GetValue(ScaleProperty);
+    public static void SetScale(DependencyObject d, double value) => d.SetValue(ScaleProperty, value);
+
+    private static void OnScaleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not UIElement element) return;
+        element.PreviewMouseLeftButtonDown -= OnDown;
+        element.PreviewMouseLeftButtonUp -= OnUp;
+        element.MouseLeave -= OnUp;
+        element.LostMouseCapture -= OnUp;
+        if ((double)e.NewValue >= 1) return;
+        element.PreviewMouseLeftButtonDown += OnDown;
+        element.PreviewMouseLeftButtonUp += OnUp;
+        element.MouseLeave += OnUp;
+        element.LostMouseCapture += OnUp;
+    }
+
+    private static void OnDown(object sender, MouseButtonEventArgs e)
+    {
+        var element = (UIElement)sender;
+        Animate(element, GetScale(element), 70);
+    }
+
+    private static void OnUp(object sender, EventArgs e) => Animate((UIElement)sender, 1, 160);
+
+    private static void Animate(UIElement element, double to, int ms)
+    {
+        if (element.RenderTransform is not ScaleTransform { IsFrozen: false } scale)
+        {
+            if (to >= 1 || (element.RenderTransform is not null && element.RenderTransform != Transform.Identity)) return;
+            scale = new ScaleTransform();
+            element.RenderTransformOrigin = new Point(0.5, 0.5);
+            element.RenderTransform = scale;
+        }
+        var animation = new DoubleAnimation(to, TimeSpan.FromMilliseconds(ms)) { EasingFunction = Fade.Ease };
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, animation);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, animation);
+    }
 }
 
 public static class Fade
 {
-    private static readonly CubicEase Ease = CreateEase();
+    internal static readonly CubicEase Ease = CreateEase();
 
     public static readonly IMultiValueConverter AnyTrue = new AnyTrueConverter();
 
