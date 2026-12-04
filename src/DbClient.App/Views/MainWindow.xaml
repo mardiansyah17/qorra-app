@@ -585,7 +585,7 @@
             <RowDefinition />
         </Grid.RowDefinitions>
 
-        <Grid x:Name="Workspace" Grid.RowSpan="2" Background="Transparent" Visibility="{Binding ActiveConnection, Converter={x:Static app:Converters.NullToCollapsed}}">
+        <Grid x:Name="Workspace" Grid.RowSpan="2" Background="Transparent" themes:Fade.Page="True" Visibility="{Binding ActiveConnection, Converter={x:Static app:Converters.NullToCollapsed}}">
         <Grid.RowDefinitions>
             <RowDefinition Height="44" />
             <RowDefinition />
@@ -940,7 +940,7 @@
 
         </Grid>
 
-        <views:HomeView x:Name="Home" Grid.RowSpan="2"
+        <views:HomeView x:Name="Home" Grid.RowSpan="2" themes:Fade.Page="True"
                         Visibility="{Binding ActiveConnection, Converter={x:Static app:Converters.NotNullToCollapsed}}" />
 
         <Grid x:Name="Goto" Grid.RowSpan="2" Background="Transparent" Panel.ZIndex="4" MouseDown="OnGotoBackdropMouseDown"

@@ -134,8 +134,7 @@
                                            Foreground="{DynamicResource Brush.Text.Secondary}" />
                                 <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border.Subtle}" Padding="0,12,0,0">
                                     <DockPanel>
-                                        <Button DockPanel.Dock="Right" Style="{DynamicResource Button.Ghost}" Padding="12,5" IsTabStop="False"
-                                                Background="{DynamicResource Brush.Bg.Hover}"
+                                        <Button DockPanel.Dock="Right" Style="{DynamicResource Button.Primary}" Padding="12,5" IsTabStop="False"
                                                 Command="{Binding DataContext.ConnectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}" ToolTip="Connect (Enter)">
                                             <StackPanel Orientation="Horizontal">
@@ -235,7 +234,7 @@
                                 <TextBlock Grid.Column="3" Text="{Binding LastUsed, Converter={x:Static app:Converters.RelativeTime}}" FontSize="13.5"
                                            VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text.Secondary}" />
                                 <StackPanel x:Name="Actions" Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,20,0"
-                                            VerticalAlignment="Center" Visibility="Hidden" themes:Fade.OnShow="True">
+                                            VerticalAlignment="Center">
                                     <Button Content="Edit" Padding="14,6" IsTabStop="False"
                                             Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                             CommandParameter="{Binding}" ToolTip="Edit (F2)" />
@@ -253,7 +252,6 @@
                                 <Setter TargetName="TagText" Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Actions" Property="Visibility" Value="Visible" />
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
@@ -270,7 +268,6 @@
                                 </Trigger.ExitActions>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Actions" Property="Visibility" Value="Visible" />
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
@@ -346,7 +343,7 @@
     </UserControl.Resources>
 
     <Grid>
-        <Grid themes:Fade.OnShow="True">
+        <Grid themes:Fade.Page="True">
             <Grid.Style>
                 <Style TargetType="Grid">
                     <Setter Property="Visibility" Value="Collapsed" />
@@ -450,7 +447,7 @@
             </Border>
         </Grid>
 
-        <Grid themes:Fade.OnShow="True">
+        <Grid themes:Fade.Page="True">
             <Grid.Style>
                 <Style TargetType="Grid">
                     <Style.Triggers>
@@ -771,7 +768,7 @@
             </Border>
         </Grid>
 
-        <Grid themes:Fade.OnShow="True" Visibility="{Binding EditorPage, Converter={x:Static app:Converters.NullToCollapsed}}">
+        <Grid themes:Fade.Page="True" Visibility="{Binding EditorPage, Converter={x:Static app:Converters.NullToCollapsed}}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="300" />
                 <ColumnDefinition />

@@ -91,7 +91,7 @@ public static class SqlScript
                 i = SkipQuoted(sql, i, c == '[' ? ']' : c);
                 continue;
             }
-            if (c == '$' && DollarTag(sql, i) is { } tag)
+            if (c == '$' && (i == 0 || !IsWordChar(sql[i - 1])) && DollarTag(sql, i) is { } tag)
             {
                 i = sql.IndexOf(tag, i + tag.Length, StringComparison.Ordinal) is var close and >= 0 ? close + tag.Length : n;
                 continue;
@@ -111,7 +111,7 @@ public static class SqlScript
                     hasCode = true;
                 }
 
-                if (word.Equals("DELIMITER", StringComparison.OrdinalIgnoreCase) && FirstOnLine(sql, i)
+                if (!hadCode && word.Equals("DELIMITER", StringComparison.OrdinalIgnoreCase) && FirstOnLine(sql, i)
                     && LineToken(sql, wordEnd) is var (token, lineEnd) && token.Length > 0)
                 {
                     hasCode = hadCode;
@@ -134,7 +134,7 @@ public static class SqlScript
                 }
                 else if (word.Equals("CASE", StringComparison.OrdinalIgnoreCase))
                 {
-                    depth++;
+                    if (!previous.Equals("END", StringComparison.OrdinalIgnoreCase)) depth++;
                 }
                 else if (word.Equals("END", StringComparison.OrdinalIgnoreCase) && depth > 0)
                 {
@@ -270,7 +270,7 @@ public static class SqlScript
         var words = Words(statement);
         if (words.Count == 0) return null;
         bool Is(int i, string w) => words[i].Word.Equals(w, StringComparison.OrdinalIgnoreCase);
-        var main = Is(0, "WITH") ? words.FindIndex(w => w.Depth == 0 && w.Word.ToUpperInvariant() is "UPDATE" or "DELETE") : 0;
+        var main = Is(0, "WITH") ? words.FindIndex(1, w => w.Depth == 0 && w.Word.ToUpperInvariant() is "SELECT" or "INSERT" or "UPDATE" or "DELETE" or "MERGE") : 0;
         if (main < 0 || !(Is(main, "UPDATE") || Is(main, "DELETE"))) return null;
         var filtered = Enumerable.Range(main + 1, words.Count - main - 1).Any(i => words[i].Depth == 0 && Is(i, "WHERE"));
         return filtered ? null : words[main].Word.ToUpperInvariant();
@@ -286,7 +286,7 @@ public static class SqlScript
             if (c == '-' && At(sql, i + 1, '-')) i = sql.IndexOf('\n', i) is var nl and >= 0 ? nl : n;
             else if (c == '/' && At(sql, i + 1, '*')) i = sql.IndexOf("*/", i + 2, StringComparison.Ordinal) is var close and >= 0 ? close + 2 : n;
             else if (c is '\'' or '"' or '`' or '[') i = SkipQuoted(sql, i, c == '[' ? ']' : c);
-            else if (c == '$' && DollarTag(sql, i) is { } tag)
+            else if (c == '$' && (i == 0 || !IsWordChar(sql[i - 1])) && DollarTag(sql, i) is { } tag)
                 i = sql.IndexOf(tag, i + tag.Length, StringComparison.Ordinal) is var close and >= 0 ? close + tag.Length : n;
             else if (IsWordChar(c))
             {
@@ -310,12 +310,14 @@ public static class SqlScript
 
     private static int SkipQuoted(string s, int open, char close)
     {
+        var backslash = close == '\'' && open > 0 && s[open - 1] is 'E' or 'e' && (open < 2 || !IsWordChar(s[open - 2]));
         var i = open + 1;
         while (i < s.Length)
         {
+            if (backslash && s[i] == '\\') { i += 2; continue; }
             if (s[i] == close)
             {
-                if (At(s, i + 1, close)) { i += 2; continue; }
+                if (close != ']' && At(s, i + 1, close)) { i += 2; continue; }
                 return i + 1;
             }
             i++;

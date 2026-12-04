@@ -58,6 +58,8 @@ public partial class QueryTabView : UserControl
         ApplyTheme();
         DataContextChanged += (_, _) =>
         {
+            _suggestTimer.Stop();
+            _completionCts?.Cancel();
             _completion?.Close();
             if (_vm is not null)
             {
@@ -115,6 +117,8 @@ public partial class QueryTabView : UserControl
             EditorThemes.Changed -= OnThemeChanged;
             SettingsViewModel.Changed -= OnSettingsChanged;
             if (_vm is not null) _vm.EditorState = (Editor.CaretOffset, Editor.HorizontalOffset, Editor.VerticalOffset);
+            _suggestTimer.Stop();
+            _completionCts?.Cancel();
             _completion?.Close();
             _lintTimer.Stop();
             _lintCts?.Cancel();
@@ -317,11 +321,19 @@ public partial class QueryTabView : UserControl
         return withBreak is null ? "\r\n" : Editor.Document.GetText(withBreak.EndOffset, withBreak.DelimiterLength);
     }
 
+    private (string Text, IReadOnlyList<SqlScript.Statement> All) _split = ("", []);
+
+    private IReadOnlyList<SqlScript.Statement> SplitOnce(string text)
+    {
+        if (!ReferenceEquals(_split.Text, text)) _split = (text, SqlScript.Split(text));
+        return _split.All;
+    }
+
     private void HighlightStatement()
     {
         SqlScript.Statement? statement = null;
         if (Prefs.HighlightStatement && Editor.SelectionLength == 0 && Editor.Document.TextLength is > 0 and <= 200_000
-            && Editor.Text is var text && SqlScript.Split(text) is { Count: > 1 } all
+            && Editor.Text is var text && SplitOnce(text) is { Count: > 1 } all
             && SqlScript.Candidates(text, Editor.CaretOffset, all) is [var only])
             statement = only;
         Outline(statement);
@@ -453,7 +465,7 @@ public partial class QueryTabView : UserControl
         {
             if (text.Length <= 200_000)
             {
-                foreach (var s in prefs.CheckOnServer ? SqlScript.Batches(text, SqlScript.Split(text)).Take(50) : [])
+                foreach (var s in prefs.CheckOnServer ? SqlScript.Batches(text, SplitOnce(text)).Take(50) : [])
                     if (await vm.CheckAsync(s.Text(text), cts.Token) is { } p) found.Add((s.Start, p, true));
                 if (prefs.WarnUnknownTables && vm.Catalog is { } catalog)
                     foreach (var p in await SqlCompletion.UnknownTablesAsync(text, catalog, cts.Token))
@@ -461,8 +473,9 @@ public partial class QueryTabView : UserControl
                             found.Add((0, p, false));
             }
         }
-        catch (OperationCanceledException)
+        catch (Exception ex)
         {
+            if (!cts.IsCancellationRequested) ErrorLog.Unexpected("Query: lint", ex);
             return;
         }
         if (cts.IsCancellationRequested || _vm != vm || Editor.Text != text) return;
@@ -551,8 +564,9 @@ public partial class QueryTabView : UserControl
             result = await SqlCompletion.CompleteAsync(Editor.Text, Editor.CaretOffset, catalog, cts.Token,
                 new CompletionOptions(Prefs.AliasColumns, Prefs.FuzzyMatching, Prefs.JoinSuggestions));
         }
-        catch (Exception) when (!explicitRequest || cts.IsCancellationRequested)
+        catch (Exception ex)
         {
+            if (!cts.IsCancellationRequested) ErrorLog.Unexpected("Query: completion", ex);
             return;
         }
         if (cts.IsCancellationRequested || result is null || Editor.CaretOffset < result.ReplaceStart || _completion is not null) return;

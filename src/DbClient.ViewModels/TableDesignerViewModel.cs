@@ -331,7 +331,7 @@ public sealed partial class TableDesignerViewModel : SheetViewModel
                 .Where(o => o.Kind == DbObjectKind.Table).Select(o => o.Name).ToList();
             foreach (var row in ForeignKeys.ToList()) await LoadRefColumnsAsync(row);
         }
-        catch (Exception ex) when (ex is System.Data.Common.DbException or InvalidOperationException)
+        catch (Exception ex) when (ex is System.Data.Common.DbException or InvalidOperationException or OperationCanceledException)
         {
         }
     }

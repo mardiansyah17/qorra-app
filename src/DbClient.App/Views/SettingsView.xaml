@@ -343,7 +343,7 @@
                                                 <TextBlock Text="COLOR SCHEME" Style="{StaticResource Group}" Margin="0" VerticalAlignment="Center" />
                                             </DockPanel>
                                             <Border Style="{StaticResource Card}">
-                                                <ListBox ItemsSource="{x:Static vm:SettingsViewModel.Schemes}" SelectedValuePath="Name" SelectedValue="{Binding EditorTheme}"
+                                                <ListBox ItemsSource="{Binding Schemes}" SelectedValuePath="Name" SelectedValue="{Binding EditorTheme}"
                                                          Height="404" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Color scheme">
                                                     <ListBox.ItemTemplate>
                                                         <DataTemplate DataType="vm:SchemeItem">
@@ -856,8 +856,8 @@
                                     <TextBlock Text="Type the name to drop or truncate" />
                                 </DockPanel>
                                 <DockPanel Style="{StaticResource Row}">
-                                    <CheckBox IsChecked="{Binding S.BlockUnfilteredWrites}" AutomationProperties.Name="Update without where" />
-                                    <TextBlock Text="Block UPDATE / DELETE without WHERE" />
+                                    <CheckBox IsChecked="{Binding S.ConfirmUnfilteredWrites}" AutomationProperties.Name="Update without where" />
+                                    <TextBlock Text="Always confirm UPDATE / DELETE without WHERE" />
                                 </DockPanel>
                                 <DockPanel Style="{StaticResource Row}">
                                     <CheckBox IsChecked="{Binding S.TintWindow}" AutomationProperties.Name="Tag color" />

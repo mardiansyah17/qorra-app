@@ -47,24 +47,27 @@ public partial class ResultGridView : UserControl
         PreviewKeyDown += OnPreviewKeyDown;
         HookColumnDrag();
         Grid.CommandBindings.Add(new CommandBinding(ApplicationCommands.Copy, (_, _) => Copy(DefaultCopy), (_, e) => e.CanExecute = Grid.SelectedCells.Count > 0));
-        _rowNumbers = SettingsViewModel.Current.RowNumbers;
+        _cellFormat = CellFormat();
     }
 
     private static CopyFormat DefaultCopy => Enum.TryParse<CopyFormat>(SettingsViewModel.Current.CopyFormat, out var f) ? f : CopyFormat.Tsv;
 
-    private bool _rowNumbers;
+    private (bool, string, string, string, string, int) _cellFormat;
+
+    private static (bool, string, string, string, string, int) CellFormat()
+    {
+        var s = SettingsViewModel.Current;
+        return (s.RowNumbers, s.NullText, s.DateFormat, s.NumberFormat, s.BinaryFormat, s.TruncateAt);
+    }
 
     private void OnSettingsChanged(object? sender, EventArgs e)
     {
-        var s = SettingsViewModel.Current;
-        if (s.RowNumbers != _rowNumbers)
-        {
-            _rowNumbers = s.RowNumbers;
-            Grid.Items.Refresh();
-        }
         var width = ColumnWidth;
         foreach (var column in Grid.Columns)
             if (column.Width.IsAuto != width.IsAuto) column.Width = width;
+        var format = CellFormat();
+        if (format == _cellFormat) return;
+        _cellFormat = format;
         Grid.Items.Refresh();
     }
 
@@ -627,8 +630,39 @@ public partial class ResultGridView : UserControl
             var editor = new Controls.TextEditorPopup((UIElement?)cell ?? Grid, CellEditConverter.Format(row.Values[index]), table.EditorFor(columns[index]) == CellEditor.Json);
             editor.Applied += text => row.Set(index, text);
             editor.Closed += (_, _) => cell?.Focus();
-            editor.IsOpen = true;
+            OpenAfterMouseUp(editor);
         }
+    }
+
+    private void OpenAfterMouseUp(System.Windows.Controls.Primitives.Popup popup)
+    {
+        if (Mouse.LeftButton != MouseButtonState.Pressed || Window.GetWindow(this) is not { } window)
+        {
+            popup.IsOpen = true;
+            return;
+        }
+        var captured = Mouse.Captured is null && window.CaptureMouse();
+        void Finish(bool open)
+        {
+            window.PreviewMouseLeftButtonUp -= Released;
+            window.LostMouseCapture -= CaptureLost;
+            window.Deactivated -= Deactivated;
+            if (captured && window.IsMouseCaptured) window.ReleaseMouseCapture();
+            if (!open) return;
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (IsLoaded && popup.PlacementTarget is FrameworkElement { IsLoaded: true }) popup.IsOpen = true;
+            }, DispatcherPriority.Input);
+        }
+        void Released(object sender, MouseButtonEventArgs e) => Finish(true);
+        void CaptureLost(object sender, MouseEventArgs e)
+        {
+            if (Mouse.Captured is null) Finish(false);
+        }
+        void Deactivated(object? sender, EventArgs e) => Finish(false);
+        window.PreviewMouseLeftButtonUp += Released;
+        window.LostMouseCapture += CaptureLost;
+        window.Deactivated += Deactivated;
     }
 
     private void OnPreparingCellForEdit(object? sender, DataGridPreparingCellForEditEventArgs e)

@@ -369,6 +369,10 @@ public sealed class DatabaseConnection : IAsyncDisposable
         {
             return Locate(ex, sql);
         }
+        catch (Exception ex) when (ex is not OperationCanceledException && token.IsCancellationRequested)
+        {
+            throw new OperationCanceledException("The check was cancelled.", ex, token);
+        }
         finally
         {
             _gate.Release();
@@ -459,17 +463,21 @@ public sealed class DatabaseConnection : IAsyncDisposable
         {
             try
             {
-                if (!finished)
+                var (openCommand, openReader, completed) = (cmd, reader, finished);
+                await Task.Run(async () =>
                 {
-                    try { cmd?.Cancel(); } catch (Exception ex) when (ex is DbException or InvalidOperationException) { }
-                    try { if (reader is not null) await reader.DisposeAsync(); }
-                    catch (Exception ex) when (ex is DbException or InvalidOperationException or OperationCanceledException) { }
-                }
-                else if (reader is not null)
-                {
-                    await reader.DisposeAsync();
-                }
-                if (cmd is not null) await cmd.DisposeAsync();
+                    if (!completed)
+                    {
+                        try { openCommand?.Cancel(); } catch (Exception ex) when (ex is DbException or InvalidOperationException) { }
+                        try { if (openReader is not null) await openReader.DisposeAsync(); }
+                        catch (Exception ex) when (ex is DbException or InvalidOperationException or OperationCanceledException) { }
+                    }
+                    else if (openReader is not null)
+                    {
+                        await openReader.DisposeAsync();
+                    }
+                    if (openCommand is not null) await openCommand.DisposeAsync();
+                });
             }
             finally
             {
@@ -563,19 +571,39 @@ public sealed class DatabaseConnection : IAsyncDisposable
         {
             await Task.Run(async () =>
             {
-                await using var tx = await _connection.BeginTransactionAsync(token);
-                for (var i = 0; i < statements.Count; i++)
+                async Task<object?> ScalarAsync(string sql, DbTransaction? tx, CancellationToken wait = default)
                 {
-                    await using var cmd = CreateCommand(statements[i], []);
+                    await using var cmd = CreateCommand(sql, []);
                     cmd.Transaction = tx;
-                    try { await cmd.ExecuteNonQueryAsync(token); }
-                    catch (Exception ex) when (ex is DbException)
-                    {
-                        ex.Data["Statement"] = i;
-                        throw;
-                    }
+                    return await cmd.ExecuteScalarAsync(wait);
                 }
-                await tx.CommitAsync(token);
+
+                var rebuild = statements.Count > 0 && statements[0] == TableDdl.SqliteRebuildStart
+                                                   && await ScalarAsync("PRAGMA foreign_keys", null) is 1L;
+                if (rebuild) await ScalarAsync("PRAGMA foreign_keys = OFF", null);
+                try
+                {
+                    await using var tx = await _connection.BeginTransactionAsync(token);
+                    var broken = rebuild ? await ScalarAsync(TableDdl.SqliteBrokenKeys, tx, token) : null;
+                    for (var i = 0; i < statements.Count; i++)
+                    {
+                        await using var cmd = CreateCommand(statements[i], []);
+                        cmd.Transaction = tx;
+                        try { await cmd.ExecuteNonQueryAsync(token); }
+                        catch (Exception ex) when (ex is DbException)
+                        {
+                            ex.Data["Statement"] = i;
+                            throw;
+                        }
+                    }
+                    if (rebuild && !Equals(broken, await ScalarAsync(TableDdl.SqliteBrokenKeys, tx, token)))
+                        throw new InvalidOperationException("This change would break a foreign key. Nothing was saved.");
+                    await tx.CommitAsync(token);
+                }
+                finally
+                {
+                    if (rebuild) await ScalarAsync("PRAGMA foreign_keys = ON", null);
+                }
             }, token);
         }
         finally
@@ -606,7 +634,7 @@ public sealed class DatabaseConnection : IAsyncDisposable
         var rows = new List<object?[]>(ChunkSize);
         while (rows.Count < ChunkSize && await reader.ReadAsync(ct))
         {
-            var row = new object?[reader.FieldCount];
+            var row = new object?[raw.Length];
             for (var i = 0; i < row.Length; i++)
             {
                 try

@@ -14,7 +14,9 @@ public sealed class ConnectionStore(string filePath)
         if (!File.Exists(FilePath)) return [];
         try
         {
-            return JsonSerializer.Deserialize(File.ReadAllText(FilePath), CoreJsonContext.Default.ListConnectionProfile) ?? [];
+            var profiles = JsonSerializer.Deserialize(File.ReadAllText(FilePath), CoreJsonContext.Default.ListConnectionProfile) ?? [];
+            profiles.RemoveAll(p => p is null);
+            return profiles;
         }
         catch (JsonException e)
         {

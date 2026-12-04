@@ -127,6 +127,47 @@ public sealed class SqliteDriverTests : IDisposable
     }
 
     [Fact]
+    public async Task TableDesign_RebuildOfParent_KeepsChildRowsAndForeignKeyEnforcement()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var create = new SqliteConnectionStringBuilder { DataSource = _path, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = false };
+        await using (var conn = new SqliteConnection(create.ConnectionString)) await conn.OpenAsync(ct);
+        await using var session = await new SqliteDriver().OpenAsync(Profile(), null, ct);
+        await session.ExecuteAsync("""
+            CREATE TABLE p (id INTEGER PRIMARY KEY, name TEXT);
+            INSERT INTO p VALUES (1, 'one');
+            CREATE TABLE gone (p_id INT REFERENCES p ON DELETE CASCADE);
+            CREATE TABLE nulled (id INTEGER PRIMARY KEY, p_id INT REFERENCES p ON DELETE SET NULL);
+            INSERT INTO gone VALUES (1);
+            INSERT INTO nulled VALUES (1, 1);
+            """, ct);
+
+        var definition = await session.GetTableDefinitionAsync("main", "p", ct);
+        ColumnDef Def(string name) => definition.Columns.Single(c => c.Name == name);
+        var sql = TableDdl.Build(DatabaseKind.Sqlite, session.Identifier, "main", "p", new TableChanges("p",
+            [new(Def("id"), Def("id")), new(Def("name"), Def("name") with { Type = "VARCHAR(20)" })])
+        { Existing = definition.State });
+        await session.ExecuteScriptAsync(sql, ct);
+
+        async Task<List<object?[]>> Rows(string query)
+        {
+            var rows = new List<object?[]>();
+            await foreach (var chunk in session.QueryChunksAsync(query, [], ct)) rows.AddRange(chunk.Rows);
+            return rows;
+        }
+        Assert.Equal("VARCHAR(20)", (await session.GetColumnsAsync("main", "p", ct))[1].DataType);
+        Assert.Equal(1L, Assert.Single(await Rows("SELECT p_id FROM gone"))[0]);
+        Assert.Equal(1L, Assert.Single(await Rows("SELECT p_id FROM nulled"))[0]);
+        Assert.Equal(1L, Assert.Single(await Rows("PRAGMA foreign_keys"))[0]);
+        await Assert.ThrowsAsync<SqliteException>(() => session.ExecuteAsync("INSERT INTO gone VALUES (99)", ct));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => session.ExecuteScriptAsync(["PRAGMA foreign_keys = OFF", "DELETE FROM p"], ct));
+        Assert.Single(await Rows("SELECT id FROM p"));
+        Assert.Single(await Rows("SELECT p_id FROM gone"));
+        Assert.Equal(1L, Assert.Single(await Rows("PRAGMA foreign_keys"))[0]);
+    }
+
+    [Fact]
     public async Task TableDesign_Create_ThenReadBack_Reorder_EditTrigger_Duplicate()
     {
         var ct = TestContext.Current.CancellationToken;

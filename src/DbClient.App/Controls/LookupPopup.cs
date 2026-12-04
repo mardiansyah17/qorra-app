@@ -62,9 +62,11 @@ public sealed class LookupPopup : CellPopup
             _status.Text = items.Count == 0 ? "No matches" : items.Count >= 100 ? "First 100 rows · type to search" : "";
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) when (ex is System.Data.Common.DbException or InvalidOperationException)
+        catch (Exception ex)
         {
-            if (!cts.IsCancellationRequested) _status.Text = "Can't read the referenced table";
+            if (cts.IsCancellationRequested) return;
+            DbClient.Core.Services.ErrorLog.Unexpected("Lookup", ex);
+            _status.Text = "Can't read the referenced table";
         }
         _status.Visibility = string.IsNullOrEmpty(_status.Text) ? Visibility.Collapsed : Visibility.Visible;
     }

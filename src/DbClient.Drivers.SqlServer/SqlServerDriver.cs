@@ -146,7 +146,25 @@ public sealed class SqlServerDriver : IDatabaseDriver
         }
         finally
         {
-            await ExecuteAsync(c, "SET NOEXEC OFF", CancellationToken.None);
+            await ResetNoExecAsync(c);
+        }
+    }
+
+    private static async Task ResetNoExecAsync(SqlConnection c)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                await ExecuteAsync(c, "SET NOEXEC OFF", CancellationToken.None);
+                return;
+            }
+            catch (Exception ex) when (ex is System.Data.Common.DbException or InvalidOperationException)
+            {
+                if (attempt == 0 && c.State == System.Data.ConnectionState.Open) continue;
+                await c.CloseAsync();
+                return;
+            }
         }
     }
 

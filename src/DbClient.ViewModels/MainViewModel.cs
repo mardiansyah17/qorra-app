@@ -380,7 +380,6 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task ConnectAsync(ConnectionProfile? target, CancellationToken ct)
     {
         var profile = Target(target)!;
-        SelectedConnection = profile;
         if (ActiveConnection?.Id != profile.Id && FindOtherWindow?.Invoke(profile.Id) is { } other)
         {
             other.BringToFront?.Invoke();
@@ -880,6 +879,7 @@ public sealed partial class MainViewModel : ObservableObject
             IsGotoOpen = false;
             Notify("Couldn't list objects", ex.Message, ToastKind.Error);
         }
+        catch (Exception) { }
         finally
         {
             if (version == _gotoVersion) IsGotoLoading = false;
@@ -1094,10 +1094,10 @@ public sealed partial class MainViewModel : ObservableObject
         return tab;
     }
 
-    private Task<bool> ConfirmDangerAsync(string reasons)
+    private Task<bool> ConfirmDangerAsync(string reasons, bool always)
     {
         var tag = ConnectionTags.NameFor(ActiveConnection?.Color);
-        var ask = _settings.ConfirmDangerOn switch
+        var ask = always || _settings.ConfirmDangerOn switch
         {
             "All" => true,
             "ProductionOnly" => tag == "Production",
@@ -1167,6 +1167,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     private WorkspaceState? Load(Guid profileId)
     {
+        try { _writes.Wait(); }
+        catch (AggregateException) { }
         try { return _workspaces.Get(profileId); }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { return null; }
     }
@@ -1612,18 +1614,23 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task EditAsync(ConnectionProfile? target)
     {
         var original = Target(target)!;
+        var previous = SelectedConnection;
         SelectedConnection = original;
         var editor = new ConnectionEditorViewModel(original.Clone(), _credentials.Get(original.Id, CredentialStore.Password),
             _credentials.Get(original.Id, CredentialStore.SshSecret), Drivers, isNew: false);
         var saved = await ShowSheetAsync(editor);
         editor.TestCancelCommand.Execute(null);
         var index = Connections.IndexOf(original);
-        if (!saved || index < 0) return;
+        if (!saved || index < 0)
+        {
+            SelectedConnection = previous;
+            return;
+        }
 
         var wasActive = ActiveConnection == original;
         Connections[index] = editor.Profile;
         Persist(editor);
-        SelectedConnection = editor.Profile;
+        SelectedConnection = previous == original ? editor.Profile : previous;
         if (wasActive && !editor.ConnectAfterSave)
             Notify($"Saved {editor.Profile.Name}", "Reconnect to apply.", ToastKind.Success, "Reconnect", () => ConnectCommand.Execute(editor.Profile));
         else AfterSave(editor);
@@ -1674,8 +1681,12 @@ public sealed partial class MainViewModel : ObservableObject
         _credentials.RemoveAll(profile.Id);
 
         if (ActiveConnection == profile) CloseSession();
-        try { _workspaces.Set(profile.Id, null); }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { }
+        try
+        {
+            _writes.Wait();
+            _workspaces.Set(profile.Id, null);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or AggregateException) { }
         SelectedConnection = Connections.Count > 0 ? Connections[Math.Min(index, Connections.Count - 1)] : null;
 
         Notify($"Deleted {profile.Name}", actionText: "Undo", action: () =>

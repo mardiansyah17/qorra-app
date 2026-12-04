@@ -317,7 +317,7 @@ public sealed class TableDdlTests
 
         Assert.Equal(
         [
-            "PRAGMA defer_foreign_keys = ON",
+            "PRAGMA foreign_keys = OFF",
             "CREATE TABLE \"main\".\"_qorra_new_t\" (\n    \"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,\n    \"code\" TEXT NOT NULL,\n    UNIQUE (\"code\"),\n    CHECK (id > 0)\n) STRICT",
             "INSERT INTO \"main\".\"_qorra_new_t\" (\"id\", \"code\") SELECT \"id\", \"code\" FROM \"main\".\"t\"",
             "DROP TABLE \"main\".\"t\"",
@@ -326,6 +326,7 @@ public sealed class TableDdlTests
             "PRAGMA legacy_alter_table = OFF",
             "CREATE INDEX ix ON t (code)",
             "ALTER TABLE \"main\".\"t\" RENAME COLUMN \"code\" TO \"kode\"",
+            "PRAGMA foreign_keys = ON",
         ], sql);
     }
 }

@@ -12,8 +12,8 @@ public sealed class SettingsStoreTests : IDisposable
     public void SaveThenLoad_RoundTrips()
     {
         var store = new SettingsStore(Path.Combine(_dir, "settings.json"));
-        store.Save(new AppSettings { Theme = AppTheme.Dark, EditorTheme = "Dracula", EditorFontSize = 16, PageSize = 500 });
-        Assert.Equivalent(new AppSettings { Theme = AppTheme.Dark, EditorTheme = "Dracula", EditorFontSize = 16, PageSize = 500 }, store.Load(), strict: true);
+        store.Save(new AppSettings { Theme = AppTheme.Dark, EditorThemeDark = "Dracula", EditorFontSize = 16, PageSize = 500 });
+        Assert.Equivalent(new AppSettings { Theme = AppTheme.Dark, EditorThemeDark = "Dracula", EditorFontSize = 16, PageSize = 500 }, store.Load(), strict: true);
     }
 
     [Theory]

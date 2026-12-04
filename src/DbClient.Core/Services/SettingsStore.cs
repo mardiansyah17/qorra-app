@@ -39,7 +39,8 @@ public sealed class AppSettings
 
     public AppTheme Theme { get; set; }
     public double EditorFontSize { get; set; } = 13;
-    public string EditorTheme { get; set; } = "Default";
+    public string EditorThemeLight { get; set; } = "Default";
+    public string EditorThemeDark { get; set; } = "Default";
     public int PageSize { get; set; } = 1000;
 
     public string LaunchOpen { get; set; } = "Connections";
@@ -113,7 +114,7 @@ public sealed class AppSettings
     public bool ShareTunnels { get; set; }
 
     public string ConfirmDangerOn { get; set; } = "ProductionAndStaging";
-    public bool BlockUnfilteredWrites { get; set; } = true;
+    public bool ConfirmUnfilteredWrites { get; set; } = true;
     public bool TypeNameToDrop { get; set; } = true;
     public bool TintWindow { get; set; } = true;
     public bool RequireUnlock { get; set; }

@@ -85,6 +85,9 @@ public sealed record TableChanges(string NewName, IReadOnlyList<ColumnChange> Co
 
 public static class TableDdl
 {
+    internal const string SqliteRebuildStart = "PRAGMA foreign_keys = OFF";
+    internal const string SqliteBrokenKeys = "SELECT COUNT(*) FROM pragma_foreign_key_check";
+
     public static IReadOnlyList<string> Build(DatabaseKind kind, Func<string, string> quote, string schema, string table, TableChanges changes)
     {
         if (kind == DatabaseKind.Sqlite && NeedsRebuild(changes)) return SqliteRebuild(quote, schema, table, changes);
@@ -187,7 +190,9 @@ public static class TableDdl
         if (changes.PrimaryKey is { } pk)
         {
             var parts = new List<string>();
-            if (mysql && changes.PrimaryKeyName is not null) parts.Add("DROP PRIMARY KEY");
+            var keyGone = changes.Existing?.Indexes.FirstOrDefault(i => i.IsPrimaryKey) is { } oldKey
+                          && oldKey.Columns.All(c => changes.Columns.Any(x => x is { Old: not null, New: null } && x.Old.Name == c));
+            if (mysql && changes.PrimaryKeyName is not null && !keyGone) parts.Add("DROP PRIMARY KEY");
             if (pk.Count > 0) parts.Add($"ADD PRIMARY KEY ({Columns(q, pk)})");
             if (parts.Count > 0) sql.Add(alter + string.Join(", ", parts));
         }
@@ -358,7 +363,7 @@ public static class TableDdl
 
         var sql = new List<string>
         {
-            "PRAGMA defer_foreign_keys = ON",
+            SqliteRebuildStart,
             $"CREATE TABLE {temp} (\n    {string.Join(",\n    ", body)}\n){(options.Length > 0 ? " " + options : "")}",
         };
         if (copied.Count > 0) sql.Add($"INSERT INTO {temp} ({string.Join(", ", copied)}) SELECT {string.Join(", ", copied)} FROM {t}");
@@ -374,6 +379,7 @@ public static class TableDdl
         sql.AddRange(changes.AddIndexes.Select(i => CreateIndex(DatabaseKind.Sqlite, q, schema, table, i)));
         if (Renamed(changes, table) is { } newName) sql.Add($"ALTER TABLE {t} RENAME TO {q(newName)}");
         sql.AddRange(Triggers(changes));
+        sql.Add("PRAGMA foreign_keys = ON");
         return sql;
     }
 

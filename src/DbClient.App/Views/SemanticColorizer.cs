@@ -66,8 +66,9 @@ internal sealed class SemanticColorizer : DocumentColorizingTransformer
         {
             spans = text.Length <= 200_000 ? await _classify(text, cts.Token) : [];
         }
-        catch (OperationCanceledException)
+        catch (Exception ex)
         {
+            if (!cts.IsCancellationRequested) DbClient.Core.Services.ErrorLog.Unexpected("Semantics: classify", ex);
             return;
         }
         if (cts.IsCancellationRequested || _box.Text != text) return;

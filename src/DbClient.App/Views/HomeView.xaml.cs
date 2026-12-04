@@ -28,12 +28,9 @@ public partial class HomeView : UserControl
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainViewModel.SelectedConnection)) ShowDetail(Vm.SelectedConnection);
-        else if (e.PropertyName == nameof(MainViewModel.ActiveConnection) && Vm.ActiveConnection is null && DetailContent.DataContext is { } shown)
-        {
-            DetailContent.DataContext = null;
-            DetailContent.DataContext = shown;
-        }
+        if (e.PropertyName is nameof(MainViewModel.SelectedConnection) or nameof(MainViewModel.EditorPage))
+            Dispatcher.BeginInvoke(() => { if (DataContext is MainViewModel { EditorPage: null } vm) ShowDetail(vm.SelectedConnection); });
+        else if (e.PropertyName == nameof(MainViewModel.ActiveConnection) && Vm.ActiveConnection is not null) Vm.SelectedConnection = null;
     }
 
     private void ShowDetail(ConnectionProfile? profile)

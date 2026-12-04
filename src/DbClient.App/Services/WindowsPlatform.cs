@@ -39,6 +39,8 @@ internal static class WindowsPlatform
         Platform.OpenUrl = url => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
         Platform.RunInstaller = RunInstaller;
         Platform.ApplySettings = Apply;
+        Platform.IsDark = () => ThemeManager.IsDark;
+        ThemeManager.ThemeChanged += (_, _) => SettingsViewModel.SyncEditorTheme();
     }
 
     private static bool RunInstaller(string path)

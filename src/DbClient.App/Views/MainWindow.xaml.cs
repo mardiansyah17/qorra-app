@@ -271,7 +271,7 @@ public partial class MainWindow : Window
             (Key.Delete, ModifierKeys.None) => _vm.DropTableCommand,
             _ => null,
         };
-        if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control) Clipboard.SetText(node.Name);
+        if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control) Platform.CopyText(node.Name);
         else if (command?.CanExecute(node) == true) command.Execute(node);
         else return;
         e.Handled = true;
@@ -279,7 +279,7 @@ public partial class MainWindow : Window
 
     private void OnCopyObjectName(object sender, RoutedEventArgs e)
     {
-        if (((MenuItem)sender).Parent is ContextMenu { PlacementTarget: TreeView { SelectedItem: SchemaNode node } }) Clipboard.SetText(node.Name);
+        if (((MenuItem)sender).Parent is ContextMenu { PlacementTarget: TreeView { SelectedItem: SchemaNode node } }) Platform.CopyText(node.Name);
     }
 
     private static SchemaNode? NodeAt(object source)
@@ -386,7 +386,7 @@ public partial class MainWindow : Window
             t.BeginAnimation(TranslateTransform.XProperty, null);
             t.X = 0;
         }
-        if (_dragTo != _dragFrom)
+        if (_dragTo != _dragFrom && _dragItems.Length == _vm.Tabs.Count)
         {
             var selected = _vm.SelectedTab;
             _vm.Tabs.Move(_dragFrom, _dragTo);

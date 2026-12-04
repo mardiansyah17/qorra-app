@@ -223,6 +223,30 @@ public static class Fade
             move.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-4, 0, TimeSpan.FromMilliseconds(160)) { EasingFunction = Ease });
     }
 
+    public static readonly DependencyProperty PageProperty = DependencyProperty.RegisterAttached(
+        "Page", typeof(bool), typeof(Fade), new PropertyMetadata(false, OnPageChanged));
+
+    public static bool GetPage(DependencyObject d) => (bool)d.GetValue(PageProperty);
+    public static void SetPage(DependencyObject d, bool value) => d.SetValue(PageProperty, value);
+
+    private static void OnPageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not UIElement element) return;
+        element.IsVisibleChanged -= OnPageVisibleChanged;
+        if ((bool)e.NewValue) element.IsVisibleChanged += OnPageVisibleChanged;
+    }
+
+    private static void OnPageVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is not true) return;
+        var element = (UIElement)sender;
+        if (element.RenderTransform is not TranslateTransform { IsFrozen: false } move)
+            element.RenderTransform = move = new TranslateTransform();
+        var duration = TimeSpan.FromMilliseconds(180);
+        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = Ease });
+        move.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, duration) { EasingFunction = Ease });
+    }
+
     private static CubicEase CreateEase()
     {
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };

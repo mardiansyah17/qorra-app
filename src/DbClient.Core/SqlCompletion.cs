@@ -42,6 +42,7 @@ public static class SqlCompletion
         }
         else if (current is { Kind: TokenKind.Quoted }) return null;
 
+        tokens.RemoveAll(t => t.Kind == TokenKind.Comment);
         var before = tokens.Where(t => t.End <= replaceStart).ToList();
         var context = new Context(script, before, tokens, catalog, ct) { Options = options ?? CompletionOptions.Default };
         var items = await context.BuildAsync(prefix.Length == 0);
@@ -76,6 +77,11 @@ public static class SqlCompletion
         if (query.Length == 0) return 0;
         if (candidate.StartsWith(query, StringComparison.Ordinal)) return 1000 - (candidate.Length - query.Length);
         if (candidate.StartsWith(query, StringComparison.OrdinalIgnoreCase)) return 900 - (candidate.Length - query.Length);
+
+        var matched = 0;
+        foreach (var ch in candidate)
+            if (matched < query.Length && char.ToLowerInvariant(ch) == char.ToLowerInvariant(query[matched])) matched++;
+        if (matched < query.Length) return null;
 
         int q = query.Length, n = candidate.Length;
         const int none = int.MinValue / 2;
@@ -599,18 +605,17 @@ public static class SqlCompletion
                 while (j < to && (char.IsLetterOrDigit(s[j]) || s[j] == '.')) j++;
                 Add(TokenKind.Number, j, false);
             }
-            else if (char.IsLetter(c) || c is '_' or '@' or '#')
+            else if (char.IsLetter(c) || c == '_' || c is '@' or '#' && SigilEnd(s, i, to) > 0)
             {
-                var j = i + 1;
+                var j = c is '@' or '#' ? SigilEnd(s, i, to) : i + 1;
                 while (j < to && (char.IsLetterOrDigit(s[j]) || s[j] is '_' or '$' or '#')) j++;
                 Add(TokenKind.Word, j, false);
             }
-            else if (c == '$' && i + 1 < to && (s[i + 1] == '$' || char.IsLetter(s[i + 1])))
+            else if (c == '$' && DollarTagEnd(s, i, to) is var tagEnd and > 0)
             {
-                var tagEnd = s.IndexOf('$', i + 1, to - i - 1);
-                var tag = tagEnd < 0 ? null : s[i..(tagEnd + 1)];
-                var close = tag is null ? -1 : s.IndexOf(tag, tagEnd + 1, to - tagEnd - 1, StringComparison.Ordinal);
-                Add(TokenKind.String, close < 0 ? to : close + tag!.Length, close < 0);
+                var tag = s[i..(tagEnd + 1)];
+                var close = s.IndexOf(tag, tagEnd + 1, to - tagEnd - 1, StringComparison.Ordinal);
+                Add(TokenKind.String, close < 0 ? to : close + tag.Length, close < 0);
             }
             else Add(TokenKind.Punct, i + 1, false);
             continue;
@@ -622,6 +627,21 @@ public static class SqlCompletion
             }
         }
         return tokens;
+    }
+
+    private static int SigilEnd(string s, int i, int to)
+    {
+        var j = i + 1;
+        if (j < to && s[j] == s[i]) j++;
+        return j < to && (char.IsLetterOrDigit(s[j]) || s[j] == '_') ? j : -1;
+    }
+
+    private static int DollarTagEnd(string s, int i, int to)
+    {
+        var j = i + 1;
+        if (j < to && char.IsDigit(s[j])) return -1;
+        while (j < to && (char.IsLetterOrDigit(s[j]) || s[j] == '_')) j++;
+        return j < to && s[j] == '$' ? j : -1;
     }
 
     private static readonly HashSet<string> ClauseKeywords = new(StringComparer.Ordinal)

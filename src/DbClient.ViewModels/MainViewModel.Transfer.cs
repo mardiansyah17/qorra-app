@@ -187,7 +187,11 @@ public sealed partial class MainViewModel
         if (_settings.AskBeforeReveal && !await Platform.VerifyUser($"Copy the password of {profile.Name}")) return;
         if (!Platform.CopyText(password)) return;
         Notify("Password copied", _settings.ClearCopiedPasswords ? "Cleared from the clipboard in 30 seconds." : null, ToastKind.Success);
-        if (!_settings.ClearCopiedPasswords) return;
+        if (_settings.ClearCopiedPasswords) _ = ClearClipboardLaterAsync(password);
+    }
+
+    private static async Task ClearClipboardLaterAsync(string password)
+    {
         await Task.Delay(TimeSpan.FromSeconds(30));
         if (Platform.ReadText() == password) Platform.ClearClipboard();
     }

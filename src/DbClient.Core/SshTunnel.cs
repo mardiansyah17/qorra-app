@@ -59,7 +59,11 @@ internal sealed class SshTunnel : IDisposable
             if (--shared.Users > 0) return;
             if (Pool.TryGetValue(key, out var current) && current == shared) Pool.Remove(key);
         }
-        _ = shared.Opening.ContinueWith(t => t.Result.Dispose(), TaskContinuationOptions.OnlyOnRanToCompletion);
+        _ = shared.Opening.ContinueWith(t =>
+        {
+            if (t.IsCompletedSuccessfully) t.Result.Dispose();
+            else _ = t.Exception;
+        }, TaskScheduler.Default);
     }
 
     public sealed class Lease(SshTunnel tunnel, Action? release) : IDisposable

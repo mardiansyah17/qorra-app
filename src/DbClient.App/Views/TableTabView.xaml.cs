@@ -30,6 +30,7 @@ public partial class TableTabView : UserControl
         {
             if (e.OldValue is INotifyPropertyChanged old) old.PropertyChanged -= OnViewModelChanged;
             if (e.NewValue is INotifyPropertyChanged vm) vm.PropertyChanged += OnViewModelChanged;
+            _completionCts?.Cancel();
             _completion?.Close();
             var tab = e.NewValue as TableTabViewModel;
             SyncBox(WhereBox, tab?.WhereText);
@@ -218,8 +219,9 @@ public partial class TableTabView : UserControl
             result = await SqlCompletion.CompleteClauseAsync(box == WhereBox ? "WHERE" : "ORDER BY", vm.Session.QualifiedName(vm.Schema, vm.Table),
                 box.Text, box.CaretOffset, catalog, cts.Token);
         }
-        catch (Exception) when (!explicitRequest || cts.IsCancellationRequested)
+        catch (Exception ex)
         {
+            if (!cts.IsCancellationRequested) ErrorLog.Unexpected("Table: completion", ex);
             return;
         }
         if (cts.IsCancellationRequested || result is null || !box.TextArea.IsKeyboardFocusWithin || box.CaretOffset < result.ReplaceStart || _completion is not null) return;
@@ -321,6 +323,6 @@ public partial class TableTabView : UserControl
     private void OnCopyRow(object sender, RoutedEventArgs e)
     {
         if (DataContext is TableTabViewModel { Fields: { Count: > 0 } fields })
-            Clipboard.SetText(string.Join(Environment.NewLine, fields.Select(f => $"{f.Name}\t{f.Value}")));
+            Platform.CopyText(string.Join(Environment.NewLine, fields.Select(f => $"{f.Name}\t{f.Value}")));
     }
 }

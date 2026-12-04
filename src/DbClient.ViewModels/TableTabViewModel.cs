@@ -427,7 +427,7 @@ public sealed partial class TableTabViewModel : ResultTabViewModel
             Error = ct.IsCancellationRequested ? "Save cancelled; nothing was saved." : ex.Message;
             return;
         }
-        await ReloadCoreAsync();
+        await ReloadCoreAsync(keepColumns: true);
     }
 
     private List<PendingChange> BuildChanges()

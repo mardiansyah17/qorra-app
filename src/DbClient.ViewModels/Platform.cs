@@ -18,6 +18,8 @@ public static class Platform
 
     public static Func<string, string> ThemeColor { get; set; } = _ => "#808080";
 
+    public static Func<bool> IsDark { get; set; } = () => false;
+
     public static Action<AppSettings> ApplySettings { get; set; } = _ => { };
 
     public static Action<string> OpenFolder { get; set; } = _ => { };

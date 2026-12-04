@@ -140,6 +140,7 @@ public static class SqlFormatter
         var adjacent = prev.End == t.Start;
         if (t.Text is "," or ")" or ";" or "." || prev.Text is "(" or ".") return false;
         if (adjacent && (prev.Kind == TokenKind.Punct && t.Kind == TokenKind.Punct && t.Text != "$" || prev.Text is ":" or "$" || t.Text == ":")) return false;
+        if (adjacent && prev.Kind == TokenKind.Word && t.Kind == TokenKind.String && !Keywords.Contains(prev.Upper)) return false;
         if (adjacent && prev.Text is "-" or "+" && k >= 2 && tokens[k - 2] is var before
             && (before.Kind == TokenKind.Punct && before.Text != ")" || before.Kind == TokenKind.Word && Keywords.Contains(before.Upper))) return false;
         if (t.Text == "(" && (prev.Kind == TokenKind.Quoted || prev.Kind == TokenKind.Word && !Keywords.Contains(prev.Upper))) return false;

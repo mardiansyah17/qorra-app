@@ -159,7 +159,7 @@ public sealed partial class QueryTabViewModel : ResultTabViewModel
 
     public bool IsReadOnly { get; init; }
 
-    public Func<string, Task<bool>>? ConfirmDanger { get; init; }
+    public Func<string, bool, Task<bool>>? ConfirmDanger { get; init; }
 
     public Action<HistoryEntry>? RecordHistory { get; init; }
 
@@ -243,10 +243,8 @@ public sealed partial class QueryTabViewModel : ResultTabViewModel
         string? refused = null;
         if (!explain && IsReadOnly && statements.Select(SqlScript.WriteKeyword).FirstOrDefault(w => w is not null) is { } word)
             refused = $"Read-only connection: {word.ToUpperInvariant()} blocked.";
-        else if (!explain && Prefs.BlockUnfilteredWrites && statements.Select(SqlScript.UnfilteredWrite).FirstOrDefault(w => w is not null) is { } verb)
-            refused = $"{verb} without WHERE blocked. Add WHERE 1 = 1 to change every row.";
         else if (!explain && ConfirmDanger is not null && statements.Select(SqlScript.Danger).OfType<string>().Distinct().ToList() is { Count: > 0 } dangers
-                 && !await ConfirmDanger(string.Join("\n", dangers)))
+                 && !await ConfirmDanger(string.Join("\n", dangers), Prefs.ConfirmUnfilteredWrites && statements.Any(s => SqlScript.UnfilteredWrite(s) is not null)))
             return;
         await StopAsync();
         var keep = Prefs.KeepResults && !explain;
@@ -325,7 +323,11 @@ public sealed partial class QueryTabViewModel : ResultTabViewModel
     {
         if (_session is null)
         {
-            if (_opening is null || _opening.IsFaulted || _opening.IsCanceled) _opening = OpenAsync();
+            if (_opening is null || _opening.IsFaulted || _opening.IsCanceled)
+            {
+                _opening = OpenAsync();
+                _ = _opening.ContinueWith(static t => t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+            }
             _session = await _opening.WaitAsync(ct);
         }
         return _session;
@@ -358,6 +360,8 @@ public sealed partial class QueryTabViewModel : ResultTabViewModel
 
     public bool CanCheck => !_cantCheck && _cursor is null && !LoadMoreCommand.IsRunning;
 
+    private Task _checking = Task.CompletedTask;
+
     public async Task<SqlProblem?> CheckAsync(string statement, CancellationToken ct)
     {
         if (_checked.TryGetValue(statement, out var known)) return known;
@@ -365,10 +369,17 @@ public sealed partial class QueryTabViewModel : ResultTabViewModel
         SqlProblem? problem;
         try
         {
-            problem = await (await SessionAsync(ct)).CheckAsync(statement, ct);
+            var session = await SessionAsync(ct);
+            await Task.WhenAny(_checking).WaitAsync(ct);
+            await _closing.WaitAsync(ct);
+            if (!CanCheck) return null;
+            var check = session.CheckAsync(statement, ct);
+            _checking = check;
+            problem = await check;
         }
-        catch (Exception ex) when (!ct.IsCancellationRequested)
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
+            ct.ThrowIfCancellationRequested();
             ErrorLog.Unexpected("Query: background check", ex);
             _cantCheck = true;
             return null;
@@ -565,16 +576,21 @@ public sealed partial class QueryTabViewModel : ResultTabViewModel
         ? $"{watch.ElapsedMilliseconds} ms"
         : $"{watch.Elapsed.TotalSeconds:0.0} s";
 
-    private async Task CloseCursorAsync()
+    private Task _closing = Task.CompletedTask;
+
+    private Task CloseCursorAsync()
     {
         _run?.Cancel();
-        if (_cursor is not null)
-        {
-            try { await _cursor.DisposeAsync(); }
-            catch (Exception ex) when (ex is OperationCanceledException or System.Data.Common.DbException) { }
-        }
-        _cursor = null;
         _run = null;
+        if (_cursor is not { } cursor) return _closing;
+        _cursor = null;
+        return _closing = DisposeAsync(cursor);
+
+        static async Task DisposeAsync(IAsyncEnumerator<ResultChunk> cursor)
+        {
+            try { await cursor.DisposeAsync(); }
+            catch (Exception ex) when (ex is OperationCanceledException or System.Data.Common.DbException or NotSupportedException) { }
+        }
     }
 
     public async Task ReleaseCursorAsync()
@@ -602,12 +618,22 @@ public sealed partial class QueryTabViewModel : ResultTabViewModel
         return (Loaded(), SelectedResult?.Title ?? _title, CopyTarget);
     }
 
+    private static async Task DisposeWhenOpenAsync(Task<DatabaseConnection> opening)
+    {
+        try { await (await opening.ConfigureAwait(false)).DisposeAsync().ConfigureAwait(false); }
+        catch (Exception ex)
+        {
+            ErrorLog.Unexpected("Close query connection that never opened", ex);
+        }
+    }
+
     public override async Task CloseAsync()
     {
+        _cantCheck = true;
         await StopAsync();
         await CloseCursorAsync();
         if (_session is not null) await _session.DisposeAsync();
-        else if (_opening is { IsCompleted: false } opening) _ = opening.ContinueWith(t => t.Result.DisposeAsync().AsTask(), TaskContinuationOptions.OnlyOnRanToCompletion);
+        else if (_opening is { } opening) _ = DisposeWhenOpenAsync(opening);
         _session = null;
         _opening = null;
     }

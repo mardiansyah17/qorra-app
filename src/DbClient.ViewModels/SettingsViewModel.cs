@@ -46,7 +46,8 @@ public sealed partial class SettingsViewModel : SheetViewModel
     {
         _settings = settings;
         Theme = settings.Theme;
-        EditorTheme = EditorThemes.Names.Contains(settings.EditorTheme) ? settings.EditorTheme : EditorThemes.Default;
+        Schemes = BuildSchemes();
+        EditorTheme = EditorThemeSlot;
         EditorFontSize = settings.EditorFontSize;
         PageSize = settings.PageSize;
         Shortcuts = Keymap.Actions.Select(a => new ShortcutItem(a)).ToList();
@@ -123,12 +124,31 @@ public sealed partial class SettingsViewModel : SheetViewModel
         set { _settings.DefaultTag = value.Length == 0 ? null : value; ApplyLive(); }
     }
 
-    public static IReadOnlyList<SchemeItem> Schemes => field ??=
-    [
-        new(EditorThemes.Default, "Follows app theme", ThemeColor("Brush.Bg.Surface"), ThemeColor("Brush.Accent"), ThemeColor("Brush.Success"), ThemeColor("Brush.Accent")),
-        .. EditorThemes.Schemes.Select(s => new SchemeItem(s.Name, EditorThemes.IsLight(s.Background) ? "Light" : "Dark",
-            s.Background, s.Keyword, s.String, s.Function)),
-    ];
+    [ObservableProperty]
+    public partial IReadOnlyList<SchemeItem> Schemes { get; private set; }
+
+    private static IReadOnlyList<SchemeItem> BuildSchemes()
+    {
+        var dark = Platform.IsDark();
+        return
+        [
+            new(EditorThemes.Default, "Follows app theme", ThemeColor("Brush.Bg.Surface"), ThemeColor("Brush.Accent"), ThemeColor("Brush.Success"), ThemeColor("Brush.Accent")),
+            .. EditorThemes.Schemes.Where(s => EditorThemes.IsLight(s.Background) != dark)
+                .Select(s => new SchemeItem(s.Name, dark ? "Dark" : "Light", s.Background, s.Keyword, s.String, s.Function)),
+        ];
+    }
+
+    private string EditorThemeSlot => EditorThemeFor(_settings);
+
+    private static string EditorThemeFor(AppSettings s)
+    {
+        var dark = Platform.IsDark();
+        var name = dark ? s.EditorThemeDark : s.EditorThemeLight;
+        var scheme = EditorThemes.Schemes.FirstOrDefault(x => x.Name == name);
+        return scheme is not null && EditorThemes.IsLight(scheme.Background) != dark ? name : EditorThemes.Default;
+    }
+
+    public static void SyncEditorTheme() => EditorThemes.Select(EditorThemeFor(Current));
 
     public static IReadOnlyList<PreviewRow> PreviewRows { get; } =
     [
@@ -148,7 +168,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
     public partial AppTheme Theme { get; set; }
 
     [ObservableProperty]
-    public partial string EditorTheme { get; set; }
+    public partial string? EditorTheme { get; set; }
 
     [ObservableProperty]
     public partial double EditorFontSize { get; set; }
@@ -156,8 +176,23 @@ public sealed partial class SettingsViewModel : SheetViewModel
     [ObservableProperty]
     public partial int PageSize { get; set; }
 
-    partial void OnThemeChanged(AppTheme value) { _settings.Theme = value; Apply(_settings); Tokens = BuildTokens(); }
-    partial void OnEditorThemeChanged(string value) { _settings.EditorTheme = value; Apply(_settings); Tokens = BuildTokens(); }
+    partial void OnThemeChanged(AppTheme value)
+    {
+        _settings.Theme = value;
+        Apply(_settings);
+        Schemes = BuildSchemes();
+        EditorTheme = EditorThemeSlot;
+        Tokens = BuildTokens();
+    }
+
+    partial void OnEditorThemeChanged(string? value)
+    {
+        if (value is null || !Schemes.Any(s => s.Name == value)) return;
+        if (Platform.IsDark()) _settings.EditorThemeDark = value;
+        else _settings.EditorThemeLight = value;
+        Apply(_settings);
+        Tokens = BuildTokens();
+    }
     partial void OnEditorFontSizeChanged(double value) { _settings.EditorFontSize = value; Apply(_settings); }
     partial void OnPageSizeChanged(int value) { _settings.PageSize = value; Apply(_settings); }
 
@@ -296,7 +331,9 @@ public sealed partial class SettingsViewModel : SheetViewModel
     private void Reset()
     {
         _settings.CopyFrom(new AppSettings());
-        (Theme, EditorTheme, EditorFontSize, PageSize) = (_settings.Theme, _settings.EditorTheme, _settings.EditorFontSize, _settings.PageSize);
+        (Theme, EditorFontSize, PageSize) = (_settings.Theme, _settings.EditorFontSize, _settings.PageSize);
+        Schemes = BuildSchemes();
+        EditorTheme = EditorThemeSlot;
         LoadShortcuts();
         Apply(_settings);
         OnPropertyChanged(nameof(S));
@@ -348,7 +385,7 @@ public sealed partial class SettingsViewModel : SheetViewModel
     public static void Apply(AppSettings s)
     {
         Platform.ApplySettings(s);
-        EditorThemes.Select(s.EditorTheme);
+        EditorThemes.Select(EditorThemeFor(s));
         ResultTabViewModel.PageSize = s.PageSize;
         CellText.NullText = s.NullText;
         CellText.DateFormat = s.DateFormat;
