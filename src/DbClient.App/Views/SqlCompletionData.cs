@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using DbClient.Core;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
@@ -67,11 +68,34 @@ internal sealed class SqlCompletionData(CompletionItem item) : ICompletionData
     }
 }
 
+internal sealed class SqlCompletionWindow(TextArea area) : CompletionWindow(area)
+{
+    public void ShowAtCaret()
+    {
+        Show();
+        var own = VisualTreeHelper.GetDpi(this);
+        var editor = VisualTreeHelper.GetDpi(TextArea.TextView);
+        if (own.DpiScaleX == editor.DpiScaleX && own.DpiScaleY == editor.DpiScaleY) return;
+        var origin = TextArea.TextView.PointToScreen(new Point(0, 0));
+        Left = origin.X / own.DpiScaleX;
+        Top = origin.Y / own.DpiScaleY;
+    }
+
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        Dispatcher.BeginInvoke(DispatcherPriority.Render, () =>
+        {
+            if (IsVisible) UpdatePosition();
+        });
+    }
+}
+
 internal static class SqlCompletionPopup
 {
     public static CompletionWindow Open(TextArea area, int start, bool closeAtStart, IReadOnlyList<SqlCompletionData> items)
     {
-        var window = new CompletionWindow(area)
+        var window = new SqlCompletionWindow(area)
         {
             StartOffset = start,
             CloseWhenCaretAtBeginning = closeAtStart,
@@ -94,7 +118,7 @@ internal static class SqlCompletionPopup
         window.CompletionList.ListBox.BorderThickness = new Thickness(0);
         window.CompletionList.ListBox.Padding = new Thickness(3);
         Fill(window, items);
-        window.Show();
+        window.ShowAtCaret();
         return window;
     }
 
