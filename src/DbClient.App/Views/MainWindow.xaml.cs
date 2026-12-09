@@ -289,6 +289,19 @@ public partial class MainWindow : Window
         return (d as TreeViewItem)?.DataContext as SchemaNode;
     }
 
+    private void OnTabStripWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (FindChild<ScrollViewer>(TabStrip) is not { } sv) return;
+        sv.ScrollToHorizontalOffset(sv.HorizontalOffset - e.Delta);
+        e.Handled = true;
+    }
+
+    private void OnTabStripSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (TabStrip.SelectedItem is { } tab)
+            Dispatcher.BeginInvoke(() => TabStrip.ScrollIntoView(tab), DispatcherPriority.Loaded);
+    }
+
     private void OnTabMouseDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton == MouseButton.Left && !IsInsideButton(e.OriginalSource))
